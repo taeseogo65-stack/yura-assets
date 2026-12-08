@@ -24,11 +24,10 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 // Measurements on the top sheet in the 1536 × 1024 binding illustration.
 // Each sample goes outward from the sewn spine to the fore-edge.
-const art = { width:1536, height:1024, spine:768, page:665 };
+const art = { width:1536, height:1024, spine:768, page:689 };
 const profile = [
-  [0,70,926],[.04,50,915],[.10,37,904],[.20,29,898],
-  [.32,27,899],[.5,33,905],[.72,40,910],[.89,42,911],
-  [.978,44,909],[1,56,903]
+  [0,68,900],[.04,57,895],[.10,53,894],[.25,53,892],
+  [.48,55,894],[.72,58,892],[.94,62,890],[1,74,884]
 ];
 const strips = 80;
 function sheetEdges(u) {
@@ -167,7 +166,6 @@ function controls(announce=false) {
   next.disabled = spread === spreads-1;
   book.dataset.spread = spread+1;
   if (announce) {
-    book.dispatchEvent(new CustomEvent('folio-turn',{bubbles:true,detail:{spread}}));
     status.textContent = (spread+1)+'번째 펼침면, 모두 '+spreads+'개';
     if (hadFocus === next && next.disabled) previous.focus({preventScroll:true});
     if (hadFocus === previous && previous.disabled) next.focus({preventScroll:true});
@@ -206,7 +204,7 @@ function flip(direction) {
 }
 
 book.addEventListener('pointerdown',event => {
-  if (stage.dataset.view!=='reading' || turn || pointer || !event.isPrimary || event.button!==0) return;
+  if (event.target===replay || stage.dataset.view!=='reading' || turn || pointer || !event.isPrimary || event.button!==0) return;
   pointer = {id:event.pointerId,x:event.clientX,y:event.clientY,drag:false};
 });
 book.addEventListener('pointermove', event => {
@@ -241,10 +239,8 @@ next.addEventListener('click',() => {if(performance.now()>ignoreClickUntil) flip
 const story = document.querySelector('#story');
 const archive = document.querySelector('#archive');
 const panels = Array.from(story.querySelectorAll('.scene'));
-const ribbons = document.querySelector('#ribbons');
-const tabs = Array.from(ribbons.querySelectorAll('[data-scene]'));
 const gateImage = new Image();
-gateImage.src='assets/vesper-oak.webp';
+gateImage.src='assets/ink-threshold.webp';
 const openingReady = Promise.allSettled([gateImage.decode(),document.querySelector('#skyline').decode()]);
 
 function finishEntrance(restoreFocus=false) {
@@ -252,9 +248,9 @@ function finishEntrance(restoreFocus=false) {
   stage.dataset.view='reading';
   story.inert=false;
   document.documentElement.classList.remove('gated');
-  ribbons.hidden=false;
+  stage.dispatchEvent(new Event('reading-ready'));
   positionScenes();
-  if(restoreFocus) tabs[1].focus({preventScroll:true});
+  if(restoreFocus) story.focus({preventScroll:true});
 }
 async function enter() {
   const run=++chapter;
@@ -262,7 +258,7 @@ async function enter() {
   stage.dataset.view='dark';
   document.documentElement.classList.add('gated');
   story.inert=true;
-  ribbons.hidden=true;
+  stage.dispatchEvent(new Event('entrance-reset'));
   window.scrollTo({top:0,behavior:'instant'});
   if(keyboardReplay) skip.focus({preventScroll:true});
   cancelAnimationFrame(animation);
@@ -272,22 +268,14 @@ async function enter() {
   if(run!==chapter) return;
   if(motion.matches){finishEntrance(keyboardReplay);return}
   stage.dataset.view='gate';
-  await delay(900);
+  await delay(740);
   if(run!==chapter) return;
   stage.dataset.view='opening';
   stage.dispatchEvent(new Event('threshold-open'));
-  await delay(1400);
+  await delay(1200);
   if(run===chapter) finishEntrance(keyboardReplay || document.activeElement===skip);
 }
 
-for (const tab of tabs.slice(1)) {
-  tab.addEventListener('click', () => {
-    const target=document.getElementById(tab.dataset.scene);
-    const bounds=target.getBoundingClientRect();
-    const top=window.scrollY+bounds.top+bounds.height*.069;
-    window.scrollTo({top,behavior:motion.matches?'instant':'smooth'});
-  });
-}
 replay.addEventListener('click',enter);
 skip.addEventListener('click',event=>finishEntrance(event.detail===0));
 document.addEventListener('keydown',event=>{
@@ -312,19 +300,14 @@ let scrollFrame=0;
 function positionScenes() {
   scrollFrame=0;
   const h=document.documentElement.clientHeight;
-  let current=panels[0];
   for(const scene of panels){
     const bounds=scene.getBoundingClientRect();
-    if(bounds.top<=h*.50) current=scene;
     if(bounds.bottom < -h*.1 || bounds.top >h*1.1) continue;
     const offset=clamp((h*.5-bounds.top-bounds.height*.5)/h,-1,1);
-    scene.style.setProperty('--pan',motion.matches?'0px':(offset*h*.065).toFixed(1)+'px');
-    if(scene===archive) scene.style.setProperty('--drift',motion.matches?'0px':(-offset*h*.04).toFixed(1)+'px');
+    scene.style.setProperty('--pan',motion.matches?'0px':(offset*h*.025).toFixed(1)+'px');
+    if(scene===archive) scene.style.setProperty('--drift',motion.matches?'0px':(-offset*h*.018).toFixed(1)+'px');
   }
-  for(const tab of tabs){
-    if(tab.dataset.scene===current.id) tab.setAttribute('aria-current','step');
-    else tab.removeAttribute('aria-current');
-  }
+
 }
 function schedulePosition(){
   if(!scrollFrame) scrollFrame=requestAnimationFrame(positionScenes);
