@@ -22,13 +22,13 @@ let ignoreClickUntil = 0;
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
-// Measurements on the top sheet in the 1491 × 1055 binding illustration.
+// Measurements on the top sheet in the 1536 × 1024 binding illustration.
 // Each sample goes outward from the sewn spine to the fore-edge.
-const art = { width:1491, height:1055, spine:745, page:642 };
+const art = { width:1536, height:1024, spine:768, page:665 };
 const profile = [
-  [0,92,866],[.04,73,854],[.1,60,846],[.2,48,838],
-  [.32,45,838],[.5,55,844],[.7,68,850],[.86,73,850],
-  [.982,73,847],[1,80,840]
+  [0,70,926],[.04,50,915],[.10,37,904],[.20,29,898],
+  [.32,27,899],[.5,33,905],[.72,40,910],[.89,42,911],
+  [.978,44,909],[1,56,903]
 ];
 const strips = 80;
 function sheetEdges(u) {
@@ -40,34 +40,17 @@ function sheetEdges(u) {
 }
 const edges = Array.from({length:strips+1}, (_, i) => sheetEdges(i/strips));
 
-// The four tiny moon seals sit in the lower margin beside the binding lines.
-function seal(ctx,x,y,page) {
-  const radius = 7;
-  ctx.save();
-  ctx.translate(x,y);
-  ctx.strokeStyle = '#84788c';
-  ctx.fillStyle = '#817f90';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.arc(0,0,radius,0,Math.PI*2);
-  ctx.stroke();
-  if (page > 0) {
-    ctx.beginPath();
-    ctx.arc(0,0,radius-.9,-Math.PI/2,Math.PI/2);
-    ctx.bezierCurveTo(10-5.8*page,4.7,10-5.8*page,-4.7,0,-radius+.9);
-    ctx.closePath();
-    ctx.fill();
-  }
-  for (const side of [-1,1]) {
-    ctx.beginPath();
-    ctx.moveTo(side*13,0);
-    ctx.lineTo(side*21,0);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-function drawSeal(side,index) {
-  seal(drawing,art.spine+side*art.page*.54,797,index);
+// Successive vellum sheets vary subtly in tone. Their writing areas remain blank.
+const vellum = ['transparent','rgba(210,160,94,.055)','rgba(252,245,221,.15)','rgba(206,152,109,.074)'];
+function tintPage(side,index) {
+  if(index===0) return;
+  drawing.save();
+  drawing.beginPath();
+  edges.forEach((edge,i)=>drawing.lineTo(art.spine+side*art.page*i/strips,edge.top));
+  for(let i=strips;i>=0;i--) drawing.lineTo(art.spine+side*art.page*i/strips,edges[i].bottom);
+  drawing.closePath();
+  drawing.fillStyle=vellum[index];
+  drawing.fill();drawing.restore();
 }
 function texture(side,index) {
   const canvas = document.createElement('canvas');
@@ -77,7 +60,8 @@ function texture(side,index) {
   if (side < 0) { ctx.translate(art.page,0); ctx.scale(-1,1); }
   const x = side < 0 ? art.spine-art.page : art.spine;
   ctx.drawImage(binding,x,0,art.page,art.height,0,0,art.page,art.height);
-  seal(ctx,art.page*(side < 0 ? .46 : .54),797,index);
+  ctx.fillStyle=vellum[index];
+  ctx.fillRect(0,0,art.page,art.height);
   return canvas;
 }
 function createTurn(direction) {
@@ -110,7 +94,7 @@ function drawSheet() {
   shadow.addColorStop(.52,'rgba(73,51,55,'+(lift*.25)+')');
   shadow.addColorStop(1,'transparent');
   drawing.fillStyle = shadow;
-  drawing.fillRect(shadowX-reach,32,2*reach,850);
+  drawing.fillRect(shadowX-reach,0,2*reach,art.height);
   drawing.restore();
 
   // Integrate the bend along the grain. The spine stays fixed even during a drag.
@@ -122,8 +106,8 @@ function drawSheet() {
     const projection = 1 + z/2660;
     const endX = art.spine + direction*x*projection;
     const edge = edges[i+1];
-    const endTop = 475 + (edge.top-475)*projection - z*.055;
-    const endBottom = 475 + (edge.bottom-475)*projection - z*.055;
+    const endTop = 498 + (edge.top-498)*projection - z*.055;
+    const endBottom = 498 + (edge.bottom-498)*projection - z*.055;
     const span = endX-lastX;
     if (Math.abs(span)>.03) {
       const sourceTop = (edges[i].top+edge.top)/2;
@@ -145,7 +129,7 @@ function drawSheet() {
 }
 function pageCorner(side) {
   drawing.save();
-  drawing.translate(art.spine+side*art.page,840);
+  drawing.translate(art.spine+side*art.page,edges[strips].bottom-5);
   drawing.scale(side,1);
   const curl = drawing.createLinearGradient(-21,-21,0,0);
   curl.addColorStop(0,'#e7cfa7');
@@ -165,8 +149,8 @@ function paint() {
   if (!drawing || !paper.width) return;
   drawing.setTransform(paper.width/art.width,0,0,paper.height/art.height,0,0);
   drawing.clearRect(0,0,art.width,art.height);
-  drawSeal(-1,spread+(turn?.direction === -1 ? -1 : 0));
-  drawSeal(1,spread+(turn?.direction === 1 ? 1 : 0));
+  tintPage(-1,spread+(turn?.direction === -1 ? -1 : 0));
+  tintPage(1,spread+(turn?.direction === 1 ? 1 : 0));
   if (!turn && spread < spreads-1) pageCorner(1);
   if (!turn && spread > 0) pageCorner(-1);
   if (turn) drawSheet();
@@ -257,9 +241,10 @@ next.addEventListener('click',() => {if(performance.now()>ignoreClickUntil) flip
 const story = document.querySelector('#story');
 const archive = document.querySelector('#archive');
 const panels = Array.from(story.querySelectorAll('.scene'));
-const threadLinks = Array.from(story.querySelectorAll('.thread-link'));
+const ribbons = document.querySelector('#ribbons');
+const tabs = Array.from(ribbons.querySelectorAll('[data-scene]'));
 const gateImage = new Image();
-gateImage.src='assets/threshold.webp';
+gateImage.src='assets/vesper-oak.webp';
 const openingReady = Promise.allSettled([gateImage.decode(),document.querySelector('#skyline').decode()]);
 
 function finishEntrance(restoreFocus=false) {
@@ -267,7 +252,9 @@ function finishEntrance(restoreFocus=false) {
   stage.dataset.view='reading';
   story.inert=false;
   document.documentElement.classList.remove('gated');
-  if(restoreFocus) threadLinks[0].focus({preventScroll:true});
+  ribbons.hidden=false;
+  positionScenes();
+  if(restoreFocus) tabs[1].focus({preventScroll:true});
 }
 async function enter() {
   const run=++chapter;
@@ -275,6 +262,7 @@ async function enter() {
   stage.dataset.view='dark';
   document.documentElement.classList.add('gated');
   story.inert=true;
+  ribbons.hidden=true;
   window.scrollTo({top:0,behavior:'instant'});
   if(keyboardReplay) skip.focus({preventScroll:true});
   cancelAnimationFrame(animation);
@@ -292,18 +280,11 @@ async function enter() {
   if(run===chapter) finishEntrance(keyboardReplay || document.activeElement===skip);
 }
 
-for (const link of threadLinks) {
-  link.addEventListener('click',event=>{
-    const target=document.querySelector(link.hash);
-    if(!target) return;
-    event.preventDefault();
-    const fromKeyboard=event.detail===0;
-    if(fromKeyboard){
-      const focusTarget=target.querySelector('.thread-link,.page-edge:not(:disabled)');
-      focusTarget?.focus({preventScroll:true});
-    }
+for (const tab of tabs.slice(1)) {
+  tab.addEventListener('click', () => {
+    const target=document.getElementById(tab.dataset.scene);
     const bounds=target.getBoundingClientRect();
-    const top=window.scrollY + bounds.top + bounds.height*.069;
+    const top=window.scrollY+bounds.top+bounds.height*.069;
     window.scrollTo({top,behavior:motion.matches?'instant':'smooth'});
   });
 }
@@ -331,12 +312,18 @@ let scrollFrame=0;
 function positionScenes() {
   scrollFrame=0;
   const h=document.documentElement.clientHeight;
+  let current=panels[0];
   for(const scene of panels){
     const bounds=scene.getBoundingClientRect();
+    if(bounds.top<=h*.50) current=scene;
     if(bounds.bottom < -h*.1 || bounds.top >h*1.1) continue;
     const offset=clamp((h*.5-bounds.top-bounds.height*.5)/h,-1,1);
     scene.style.setProperty('--pan',motion.matches?'0px':(offset*h*.065).toFixed(1)+'px');
     if(scene===archive) scene.style.setProperty('--drift',motion.matches?'0px':(-offset*h*.04).toFixed(1)+'px');
+  }
+  for(const tab of tabs){
+    if(tab.dataset.scene===current.id) tab.setAttribute('aria-current','step');
+    else tab.removeAttribute('aria-current');
   }
 }
 function schedulePosition(){
