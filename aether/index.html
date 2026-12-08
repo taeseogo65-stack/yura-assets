@@ -8,20 +8,21 @@
   <style>html,body{margin:0;background:#10191c}[hidden]{display:none!important}</style>
   <link rel="icon" href="data:,">
   <link rel="preload" as="image" href="assets/ink-threshold.webp">
-  <link rel="stylesheet" href="style.css?v=paperwind">
-  <script defer src="app.js?v=paperwind"></script>
-  <script defer src="light.js?v=paperwind"></script>
+  <link rel="stylesheet" href="style.css?v=gentle-gate-1">
+  <script defer src="app.js?v=gentle-gate-1"></script>
+  <script defer src="light.js?v=gentle-gate-1"></script>
 </head>
 <body>
 <main id="stage" data-view="dark" aria-label="에테르 아카데미 작품 표지">
   <div id="story" tabindex="-1">
-    <section class="scene city" id="city" aria-label="해안 절벽의 에테르 아카데미">
+    <section class="scene city" id="city" data-current aria-label="해안 절벽의 에테르 아카데미">
       <div class="scene-art"><picture>
         <source media="(max-aspect-ratio:4/5)" srcset="assets/ink-shore-tall.webp">
         <img id="skyline" src="assets/ink-shore.webp" fetchpriority="high" draggable="false"
              alt="잿빛 바다 위로 용의 날개뼈가 절벽을 받치고, 아카데미 종탑 끝에 붉은 기가 걸려 있다.">
       </picture></div>
       <canvas class="weather" id="swifts" aria-hidden="true"></canvas>
+      <a class="scene-link forward" href="#cloister" aria-label="회랑으로 들어가기"></a>
     </section>
     <section class="scene cloister" id="cloister" aria-label="바닷바람이 드는 회랑">
       <div class="scene-art"><picture>
@@ -30,12 +31,15 @@
              alt="열린 아치 너머로 파도가 보인다. 바람에 들린 종잇장이 회랑의 긴 그림자를 건넌다.">
       </picture></div>
       <canvas class="weather" id="windleaf" aria-hidden="true"></canvas>
+      <a class="scene-link forward" href="#archive" aria-label="필사실의 책 펼치기"></a>
+      <a class="scene-link back-edge" href="#city" aria-label="해안 절벽으로 돌아가기"></a>
     </section>
     <section class="scene archive" id="archive" aria-label="빈 양피지 책이 놓인 필사실">
       <div class="scene-art"><picture>
         <source media="(max-aspect-ratio:4/5)" srcset="assets/ink-table-tall.webp">
         <img src="assets/ink-table.webp" alt="" draggable="false" decoding="async">
       </picture></div>
+      <a class="scene-link desk" href="#cloister" aria-label="회랑으로 돌아가기"></a>
       <div class="book-seat">
         <div id="book" role="group" aria-label="빈 양피지 책, 좌우로 넘기기">
           <img id="binding" src="assets/ink-volume.webp" width="1536" height="1024" draggable="false"
@@ -55,6 +59,10 @@
   <div id="black" aria-hidden="true"></div>
   <span id="announcement" class="sr-only" role="status"></span>
 </main>
-<noscript><style>#entry,#black,#skip,.page-edge,#replay{display:none}</style></noscript>
+<noscript><style>
+  #entry,#black,#skip,.page-edge,#replay{display:none}
+  #story:has(.scene:target) .scene:not(:target){visibility:hidden;opacity:0;pointer-events:none}
+  #story .scene:target{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
+</style></noscript>
 </body>
 </html>

@@ -194,7 +194,7 @@ function settle(commit) {
   frame(began);
 }
 function flip(direction) {
-  if (stage.dataset.view!=='reading' || pointer || turn ||
+  if (stage.dataset.view!=='reading' || currentPanel!==archive || performance.now()<acceptSceneInputAfter || pointer || turn ||
       spread+direction < 0 || spread+direction >= spreads) return;
   if (motion.matches || !drawing || !binding.naturalWidth) {
     spread += direction;
@@ -204,7 +204,7 @@ function flip(direction) {
 }
 
 book.addEventListener('pointerdown',event => {
-  if (event.target===replay || stage.dataset.view!=='reading' || turn || pointer || !event.isPrimary || event.button!==0) return;
+  if (event.target===replay || stage.dataset.view!=='reading' || performance.now()<acceptSceneInputAfter || turn || pointer || !event.isPrimary || event.button!==0) return;
   pointer = {id:event.pointerId,x:event.clientX,y:event.clientY,drag:false};
 });
 book.addEventListener('pointermove', event => {
@@ -237,84 +237,113 @@ previous.addEventListener('click',() => {if(performance.now()>ignoreClickUntil) 
 next.addEventListener('click',() => {if(performance.now()>ignoreClickUntil) flip(1)});
 
 const story = document.querySelector('#story');
-const archive = document.querySelector('#archive');
 const panels = Array.from(story.querySelectorAll('.scene'));
+const archive = document.querySelector('#archive');
+let currentPanel = panels[0];
+let acceptSceneInputAfter = 0;
 const gateImage = new Image();
-gateImage.src='assets/ink-threshold.webp';
-const openingReady = Promise.allSettled([gateImage.decode(),document.querySelector('#skyline').decode()]);
+gateImage.src = 'assets/ink-threshold.webp';
+const openingReady = Promise.allSettled([gateImage.decode(), document.querySelector('#skyline').decode()]);
 
-function finishEntrance(restoreFocus=false) {
+function setScene(panel) {
+  currentPanel = panel;
+  for (const scene of panels) {
+    const active = scene === panel;
+    scene.inert = !active;
+    scene.toggleAttribute('data-current', active);
+  }
+  stage.dispatchEvent(new Event('scene-change'));
+}
+
+function focusSceneControl() {
+  const target = currentPanel === archive
+    ? (next.disabled ? previous : next)
+    : currentPanel.querySelector('.forward');
+  target.focus({preventScroll:true});
+}
+
+function navigate(panel, keyboard) {
+  if (!panel || panel === currentPanel || stage.dataset.view !== 'reading' ||
+      performance.now() < acceptSceneInputAfter) return;
+  // A double tap on a fading illustration should turn only one scene.
+  acceptSceneInputAfter = performance.now() + 560;
+  setScene(panel);
+  status.textContent = panel.getAttribute('aria-label');
+  if (keyboard) focusSceneControl();
+}
+
+for (const link of story.querySelectorAll('.scene-link')) {
+  link.addEventListener('click', event => {
+    event.preventDefault();
+    if (event.detail > 1 || link.closest('.scene') !== currentPanel) return;
+    navigate(document.getElementById(link.hash.slice(1)), event.detail === 0);
+  });
+}
+
+function finishEntrance(restoreFocus = false, skipped = false) {
   chapter++;
-  stage.dataset.view='reading';
-  story.inert=false;
-  document.documentElement.classList.remove('gated');
+  stage.dataset.view = 'reading';
+  story.inert = false;
+  acceptSceneInputAfter = skipped ? performance.now() + 350 : 0;
   stage.dispatchEvent(new Event('reading-ready'));
-  positionScenes();
-  if(restoreFocus) story.focus({preventScroll:true});
-}
-async function enter() {
-  const run=++chapter;
-  const keyboardReplay=document.activeElement===replay && replay.matches(':focus-visible');
-  stage.dataset.view='dark';
-  document.documentElement.classList.add('gated');
-  story.inert=true;
-  stage.dispatchEvent(new Event('entrance-reset'));
-  window.scrollTo({top:0,behavior:'instant'});
-  if(keyboardReplay) skip.focus({preventScroll:true});
-  cancelAnimationFrame(animation);
-  animation=0;turn=null;pointer=null;spread=0;
-  status.textContent='';controls();paint();
-  await Promise.all([delay(motion.matches?80:340),Promise.race([openingReady,delay(3300)])]);
-  if(run!==chapter) return;
-  if(motion.matches){finishEntrance(keyboardReplay);return}
-  stage.dataset.view='gate';
-  await delay(740);
-  if(run!==chapter) return;
-  stage.dataset.view='opening';
-  stage.dispatchEvent(new Event('threshold-open'));
-  await delay(1200);
-  if(run===chapter) finishEntrance(keyboardReplay || document.activeElement===skip);
+  if (restoreFocus) focusSceneControl();
 }
 
-replay.addEventListener('click',enter);
-skip.addEventListener('click',event=>finishEntrance(event.detail===0));
-document.addEventListener('keydown',event=>{
-  if(stage.dataset.view!=='reading'){
-    if(event.key==='Escape') finishEntrance(true);
+async function enter() {
+  const run = ++chapter;
+  const keyboardReplay = document.activeElement === replay && replay.matches(':focus-visible');
+  stage.dataset.view = 'dark';
+  story.inert = true;
+  setScene(panels[0]);
+  stage.dispatchEvent(new Event('entrance-reset'));
+  if (keyboardReplay) skip.focus({preventScroll:true});
+  cancelAnimationFrame(animation);
+  animation = 0;
+  turn = null;
+  pointer = null;
+  spread = 0;
+  ignoreClickUntil = 0;
+  status.textContent = '';
+  controls();
+  paint();
+  await Promise.all([delay(motion.matches ? 0 : 480), Promise.race([openingReady,delay(3300)])]);
+  if (run !== chapter) return;
+  if (motion.matches) {
+    finishEntrance(keyboardReplay);
     return;
   }
-  if(event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  if(event.key!=='ArrowRight' && event.key!=='ArrowLeft') return;
-  const bounds=book.getBoundingClientRect();
-  if(bounds.bottom<0 || bounds.top>innerHeight || (!book.contains(document.activeElement) &&
-     (bounds.top+bounds.bottom)/2>innerHeight*.90)) return;
-  event.preventDefault();
-  flip(event.key==='ArrowRight' ? 1 : -1);
-});
-motion.addEventListener('change',()=>{
-  if(motion.matches && stage.dataset.view!=='reading') finishEntrance();
-  positionScenes();
-});
+  stage.dataset.view = 'gate';
+  await delay(1500);
+  if (run !== chapter) return;
+  stage.dataset.view = 'opening';
+  stage.dispatchEvent(new Event('threshold-open'));
+  const swings = document.querySelector('#entry').getAnimations({subtree:true});
+  await Promise.allSettled(swings.map(swing => swing.finished));
+  if (run === chapter) finishEntrance(keyboardReplay || document.activeElement === skip);
+}
 
-let scrollFrame=0;
-function positionScenes() {
-  scrollFrame=0;
-  const h=document.documentElement.clientHeight;
-  for(const scene of panels){
-    const bounds=scene.getBoundingClientRect();
-    if(bounds.bottom < -h*.1 || bounds.top >h*1.1) continue;
-    const offset=clamp((h*.5-bounds.top-bounds.height*.5)/h,-1,1);
-    scene.style.setProperty('--pan',motion.matches?'0px':(offset*h*.025).toFixed(1)+'px');
-    if(scene===archive) scene.style.setProperty('--drift',motion.matches?'0px':(-offset*h*.018).toFixed(1)+'px');
+replay.addEventListener('click', event => {
+  if (event.detail < 2 && performance.now() >= acceptSceneInputAfter) enter();
+});
+skip.addEventListener('click', event => finishEntrance(event.detail === 0, true));
+document.addEventListener('keydown', event => {
+  if (stage.dataset.view !== 'reading') {
+    if (event.key === 'Escape') finishEntrance(true, true);
+    return;
   }
-
-}
-function schedulePosition(){
-  if(!scrollFrame) scrollFrame=requestAnimationFrame(positionScenes);
-}
-window.addEventListener('scroll',schedulePosition,{passive:true});
-window.addEventListener('resize',schedulePosition);
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return;
+  if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+  const direction = event.key === 'ArrowRight' ? 1 : -1;
+  event.preventDefault();
+  if (currentPanel === archive && (direction > 0 || spread > 0)) {
+    flip(direction);
+  } else {
+    navigate(panels[panels.indexOf(currentPanel) + direction], true);
+  }
+});
+motion.addEventListener('change', () => {
+  if (motion.matches && stage.dataset.view !== 'reading') finishEntrance(document.activeElement === skip);
+});
 new ResizeObserver(resize).observe(book);
 binding.addEventListener('load',resize);
-if('scrollRestoration' in history) history.scrollRestoration='manual';
-controls();resize();positionScenes();enter();
+enter();

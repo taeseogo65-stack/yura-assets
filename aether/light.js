@@ -61,7 +61,8 @@
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     let width = 0, height = 0, request = 0, started = null, lastDraw = -100;
-    let inView = false, played = false;
+    const scene = canvas.closest('.scene');
+    let played = false;
     function clear() {
       cancelAnimationFrame(request);
       request = 0;
@@ -83,7 +84,7 @@
       request = requestAnimationFrame(render);
     }
     function update() {
-      const visible = inView && !document.hidden && !reduced.matches &&
+      const visible = scene.hasAttribute('data-current') && !document.hidden && !reduced.matches &&
         ['opening', 'reading'].includes(stage.dataset.view);
       if (!visible) {
         clear();
@@ -100,10 +101,7 @@
       canvas.height = Math.round(height * scale);
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
     }).observe(canvas);
-    new IntersectionObserver(([entry]) => {
-      inView = entry.intersectionRatio >= .2;
-      update();
-    }, {threshold:[0,.2]}).observe(canvas);
+    stage.addEventListener('scene-change', update);
     stage.addEventListener('entrance-reset', () => {
       played = false;
       started = null;

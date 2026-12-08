@@ -1,25 +1,25 @@
 :root{color-scheme:dark;background:#17282d;font-family:Batang,"Noto Serif KR",serif}
 *{box-sizing:border-box}
-html,body{width:100%;min-height:100%;overflow-x:clip}
-html{scrollbar-width:thin;scrollbar-color:#56635f #19282b}
-html.gated{overflow:hidden}
+html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 body{margin:0}
 button{-webkit-tap-highlight-color:transparent;appearance:none;border:0;background:transparent;padding:0}
 :focus-visible{outline:2px solid #c9c4ae;outline-offset:3px}
 #story:focus{outline:none}
-#stage,#story{position:relative;isolation:isolate;background:#1a2a2c}
-.scene{position:relative;isolation:isolate;overflow:clip;height:106vh;height:106svh;--pan:0px;--drift:0px}
-.scene-art{position:absolute;inset:-3% 0;z-index:-2;transform:translate3d(0,var(--pan),0);pointer-events:none}
+#stage{position:fixed;inset:0;height:100%;height:100dvh;overflow:hidden;isolation:isolate;background:#1a2a2c;--door-time:3.4s}
+#story{position:absolute;inset:0;isolation:isolate}
+.scene{position:absolute;inset:0;isolation:isolate;overflow:hidden;visibility:hidden;opacity:0;pointer-events:none;transition:opacity .56s ease,visibility 0s linear .56s}
+.scene[data-current]{visibility:visible;opacity:1;pointer-events:auto;z-index:1;transition:opacity .56s ease}
+.scene-art{position:absolute;inset:0;z-index:-2;pointer-events:none}
+.scene-link{position:absolute;inset:0;z-index:1;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.scene-link:focus-visible{outline-offset:-5px}
+.back-edge{right:auto;width:clamp(44px,8%,100px);cursor:w-resize}
+.desk{cursor:w-resize}
 .scene-art picture,.scene-art img{display:block;width:100%;height:100%;object-fit:cover;user-select:none}
-.city .scene-art{inset:0 0 -4%}
 .city img{object-position:48% 39%}
-.cloister,.archive{margin-top:-5vh;margin-top:-5svh;mask-image:linear-gradient(180deg,transparent,#000 5%,#000)}
 .cloister img{object-position:54% 60%}
-.archive{height:100vh;height:100svh}
-.archive .scene-art{inset:-2.5% 0}
 .archive img{object-position:50% 52%}
 .weather{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.book-seat{position:absolute;inset:4% 0 0;display:grid;place-items:center;pointer-events:none;transform:translate3d(0,var(--drift),0)}
+.book-seat{position:absolute;inset:4% 0 0;display:grid;place-items:center;pointer-events:none;z-index:2}
 #book{position:relative;width:min(73vw,100svh,1110px);touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;pointer-events:auto;filter:drop-shadow(1px 3px 2px #0e191a99) drop-shadow(0 13px 14px #0710158c)}
 #binding{display:block;width:100%;height:auto;pointer-events:none}
 #paper{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -28,20 +28,20 @@ button{-webkit-tap-highlight-color:transparent;appearance:none;border:0;backgrou
 .page-edge:disabled{pointer-events:none}
 .page-edge:focus-visible{outline:1px solid #6e7361;outline-offset:-6px;border-radius:1%}
 #replay{position:absolute;z-index:1;left:50%;top:88%;width:44px;height:max(12%,44px);transform:translateX(-50%);cursor:pointer;touch-action:manipulation}
-#entry,#black,#skip{position:fixed;inset:0;width:100%;height:100%;height:100dvh}
+#entry,#black,#skip{position:absolute;inset:0;width:100%;height:100%}
 #entry{z-index:4;pointer-events:none;perspective:156vmax;overflow:hidden}
 .door{position:absolute;inset:0 auto 0 0;width:50%;overflow:hidden;backface-visibility:hidden;transform-origin:left center}
 .door.right{left:50%;transform-origin:right center}
 .door i{position:absolute;inset:0 auto 0 0;width:200%;background:#1c2a2d url('assets/ink-threshold.webp') 50% 50%/cover no-repeat}
 .door.right i{left:-100%}
-#stage[data-view="opening"] .left{animation:swing-left .89s cubic-bezier(.18,.82,.22,1) both}
-#stage[data-view="opening"] .right{animation:swing-right .93s cubic-bezier(.18,.81,.22,1) both}
-#stage[data-view="opening"] .city .scene-art img{animation:arrive 1.18s cubic-bezier(.17,.77,.24,1) both}
+#stage[data-view="opening"] .left{animation:swing-left var(--door-time) cubic-bezier(.50,.02,.24,1) both}
+#stage[data-view="opening"] .right{animation:swing-right var(--door-time) cubic-bezier(.49,.02,.25,1) both}
+#stage[data-view="opening"] .city .scene-art img{animation:arrive var(--door-time) cubic-bezier(.44,.02,.24,1) both}
 @keyframes swing-left{to{transform:translateX(-4%) rotateY(-106deg)}}
 @keyframes swing-right{to{transform:translateX(4%) rotateY(106deg)}}
 @keyframes arrive{from{transform:scale(1.07)}to{transform:scale(1)}}
 #skip{z-index:5;cursor:pointer}
-#black{z-index:6;background:#080d0e;pointer-events:none;transition:opacity .3s}
+#black{z-index:6;background:#080d0e;pointer-events:none;transition:opacity .85s}
 #stage:not([data-view="dark"]) #black{opacity:0}
 #stage[data-view="dark"] #black{transition:none}
 #stage[data-view="reading"] :is(#entry,#skip,#black){display:none}
@@ -55,5 +55,4 @@ button{-webkit-tap-highlight-color:transparent;appearance:none;border:0;backgrou
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
   .weather{display:none}
-  .scene-art,.book-seat{transform:none}
 }
