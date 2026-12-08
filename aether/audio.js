@@ -8,7 +8,6 @@
   let muted = false;
   try { muted = localStorage.getItem(preference) === 'yes'; } catch {}
   let context, output, music, musicBuffer, effectsBuffer, musicLoad, effectsLoad;
-  let activated = false;
   let previousView = stage.dataset.view;
   let sceneCue = null;
   let lastScratch = -Infinity;
@@ -22,13 +21,18 @@
   };
 
   function available() {
-    return activated && !muted && !document.hidden && context?.state === 'running';
+    return !muted && !document.hidden && context?.state === 'running';
   }
   function showControl() {
-    const on = activated && !muted;
+    const on = available();
     toggle.hidden = false;
     toggle.setAttribute('aria-pressed', String(on));
     toggle.title = on ? '소리 끄기' : '소리 켜기';
+    const state = muted ? 'muted' : on ? 'playing' : 'locked';
+    if (stage.dataset.sound !== state) {
+      stage.dataset.sound = state;
+      if (state !== 'locked') stage.dispatchEvent(new Event('gate-audio-ready'));
+    }
   }
   async function decode(path) {
     const response = await fetch(path);
@@ -40,7 +44,10 @@
       context = new AudioEngine();
       output = context.createGain();
       output.connect(context.destination);
-      context.addEventListener('statechange', syncPlayback);
+      context.addEventListener('statechange', () => {
+        showControl();
+        syncPlayback();
+      });
     }
     if (!effectsLoad) effectsLoad = decode('audio/folio-sounds.wav').then(buffer => {
       effectsBuffer = buffer;
@@ -84,11 +91,16 @@
   }
   function wake() {
     if (muted || document.hidden) return;
-    try { prepare(); } catch { toggle.hidden = true; return; }
-    activated = true;
+    try { prepare(); } catch {
+      toggle.hidden = true;
+      stage.dataset.sound = 'unavailable';
+      stage.dispatchEvent(new Event('gate-audio-ready'));
+      return;
+    }
     output.gain.value = 1;
     if (context.state !== 'running') {
-      context.resume().then(syncPlayback).catch(() => {});
+      // A blocked autoplay request can remain pending until the first real input.
+      context.resume().then(() => { showControl(); syncPlayback(); }).catch(() => {});
     }
     syncPlayback();
     showControl();
@@ -111,14 +123,6 @@
     const view = stage.dataset.view;
     if (view === previousView) return;
     switch (view) {
-      case 'gate':
-        if (!muted && !document.hidden) {
-          try {
-            prepare();
-            if (context.state === 'running') wake();
-          } catch { /* The next gesture can retry audio without delaying the door. */ }
-        }
-        break;
       case 'opening': setCue('gate'); break;
       case 'unrolling': setCue('scroll'); break;
       case 'signing':
@@ -140,22 +144,23 @@
 
   function gesture(event) {
     if (event.target.closest?.('#sound-toggle') || muted || document.hidden) return;
-    if (!activated || context?.state !== 'running' || !effectsLoad || !musicLoad) wake();
+    if (!available() || !effectsLoad || !musicLoad) wake();
   }
   for (const type of ['pointerdown','pointerup','click','keydown']) {
     window.addEventListener(type, gesture, {capture:true, passive:true});
   }
   toggle.addEventListener('click', () => {
-    muted = activated && !muted;
+    muted = available();
     try { localStorage.setItem(preference, muted ? 'yes' : 'no'); } catch {}
     if (muted) pause();
     else wake();
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pause();
-    else if (activated && !muted) wake();
+    else wake();
   });
   window.addEventListener('pagehide', pause);
-  window.addEventListener('pageshow', () => { if (activated && !muted) wake(); });
+  window.addEventListener('pageshow', event => { if (event.persisted) wake(); });
   showControl();
+  wake();
 })();

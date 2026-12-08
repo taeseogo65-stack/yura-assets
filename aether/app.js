@@ -14,6 +14,9 @@ const drawing = paper.getContext('2d');
 const spreads = 4;
 let spread = 0;
 let chapter = 0;
+let gateRequested = false;
+let releaseGate = null;
+let pressStartedAtGate = false;
 let turn = null;
 let pointer = null;
 let animation = 0;
@@ -306,10 +309,20 @@ for (const link of story.querySelectorAll('.scene-link')) {
   });
 }
 
+function finishGateWait() {
+  delete skip.dataset.waiting;
+  if (releaseGate) {
+    releaseGate();
+    releaseGate = null;
+  }
+}
+stage.addEventListener('gate-audio-ready', finishGateWait);
+
 // Skipping motion can reveal the writing surface; only a completed signature admits the reader.
 function showSignature(focus = false) {
   if (!['dark','gate','opening','unrolling'].includes(stage.dataset.view)) return;
   chapter++;
+  finishGateWait();
   stage.dataset.view = 'signing';
   ceremony.hidden = false;
   signatureForm.hidden = false;
@@ -343,6 +356,10 @@ stage.addEventListener('charter-signed', admit);
 
 async function enter(returnToCharter = false, keyboard = false) {
   const run = ++chapter;
+  finishGateWait();
+  gateRequested = false;
+  pressStartedAtGate = false;
+  skip.setAttribute('aria-label', '대문 열기');
   const keyboardReplay = document.activeElement === replay && replay.matches(':focus-visible');
   stage.dataset.view = 'dark';
   ceremony.hidden = true;
@@ -376,6 +393,12 @@ async function enter(returnToCharter = false, keyboard = false) {
   stage.dataset.view = 'gate';
   await delay(1500);
   if (run !== chapter) return;
+  if (stage.dataset.sound === 'locked' && !gateRequested) {
+    skip.dataset.waiting = '';
+    await new Promise(resolve => { releaseGate = resolve; });
+    if (run !== chapter) return;
+  }
+  skip.setAttribute('aria-label', '연출을 건너뛰고 서명하기');
   stage.dataset.view = 'opening';
   await waitForMotion(document.querySelector('#entry'));
   if (run !== chapter) return;
@@ -388,7 +411,24 @@ async function enter(returnToCharter = false, keyboard = false) {
 replay.addEventListener('click', event => {
   if (event.detail < 2 && performance.now() >= acceptSceneInputAfter) enter();
 });
-skip.addEventListener('click', event => showSignature(event.detail === 0));
+function atGate() {
+  return stage.dataset.view === 'gate' || stage.dataset.view === 'dark';
+}
+// Resuming sound on pointerdown can start the animation before the matching click.
+skip.addEventListener('pointerdown', () => { pressStartedAtGate = atGate(); });
+skip.addEventListener('pointercancel', () => { pressStartedAtGate = false; });
+skip.addEventListener('keydown', event => {
+  if (!event.repeat && (event.key === 'Enter' || event.key === ' ')) pressStartedAtGate = atGate();
+});
+skip.addEventListener('click', event => {
+  if (pressStartedAtGate || atGate()) {
+    pressStartedAtGate = false;
+    gateRequested = true;
+    finishGateWait();
+    return;
+  }
+  showSignature(event.detail === 0);
+});
 document.addEventListener('keydown', event => {
   if (stage.dataset.view !== 'reading') {
     if (event.key === 'Escape') showSignature(true);

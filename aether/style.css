@@ -98,6 +98,9 @@ button{-webkit-tap-highlight-color:transparent;appearance:none;border:0;backgrou
 @keyframes swing-left{to{transform:translateX(-4%) rotateY(-106deg)}}
 @keyframes swing-right{to{transform:translateX(4%) rotateY(106deg)}}
 #skip{z-index:5;cursor:pointer}
+.gate-prompt{display:none;position:absolute;bottom:max(9%,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);padding:.5em 1.3em;color:var(--ivory);background:#102039e8;border:1px solid #eac68a8a;border-radius:2px;font:500 clamp(16px,2.2vw,20px)/1.45 "Noto Serif KR",Batang,serif;letter-spacing:.12em;white-space:nowrap}
+#skip[data-waiting] .gate-prompt{display:block}
+#skip:focus-visible .gate-prompt{outline:2px solid var(--ivory);outline-offset:3px}
 #black{z-index:6;background:#060913;pointer-events:none;transition:opacity .85s}
 #stage:not([data-view="dark"]) #black{opacity:0}
 #stage[data-view="dark"] #black{transition:none}

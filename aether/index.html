@@ -11,12 +11,12 @@
   <link rel="icon" href="data:,">
   <link rel="preload" as="image" href="assets/azure-gate.webp">
   <link rel="preload" as="image" href="assets/azure-scroll.webp">
-  <link rel="stylesheet" href="style.css?v=sound-1">
+  <link rel="stylesheet" href="style.css?v=autoplay-1">
   <link rel="stylesheet" href="charter.css?v=azure-1">
   <script defer src="runes.js?v=azure-1"></script>
-  <script defer src="audio.js?v=sound-1"></script>
+  <script defer src="audio.js?v=autoplay-1"></script>
   <script defer src="signature.js?v=sound-1"></script>
-  <script defer src="app.js?v=sound-1"></script>
+  <script defer src="app.js?v=autoplay-1"></script>
   <script defer src="light.js?v=azure-1"></script>
 </head>
 <body>
@@ -129,7 +129,7 @@
   <div id="entry" aria-hidden="true">
     <div class="door left"><i></i></div><div class="door right"><i></i></div>
   </div>
-  <button id="skip" aria-label="연출을 건너뛰고 서명하기"></button>
+  <button id="skip" type="button" aria-label="대문 열기"><span class="gate-prompt" aria-hidden="true">대문 열기</span></button>
   <div id="black" aria-hidden="true"></div>
   <span id="announcement" class="sr-only" role="status"></span>
 </main>
