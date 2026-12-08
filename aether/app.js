@@ -310,7 +310,6 @@ for (const link of story.querySelectorAll('.scene-link')) {
 }
 
 function finishGateWait() {
-  delete skip.dataset.waiting;
   if (releaseGate) {
     releaseGate();
     releaseGate = null;
@@ -359,7 +358,7 @@ async function enter(returnToCharter = false, keyboard = false) {
   finishGateWait();
   gateRequested = false;
   pressStartedAtGate = false;
-  skip.setAttribute('aria-label', '황실 인장으로 대문 열기');
+  skip.setAttribute('aria-label', '대문 열기');
   const keyboardReplay = document.activeElement === replay && replay.matches(':focus-visible');
   stage.dataset.view = 'dark';
   ceremony.hidden = true;
@@ -394,7 +393,6 @@ async function enter(returnToCharter = false, keyboard = false) {
   await delay(1500);
   if (run !== chapter) return;
   if (stage.dataset.sound === 'locked' && !gateRequested) {
-    skip.dataset.waiting = '';
     await new Promise(resolve => { releaseGate = resolve; });
     if (run !== chapter) return;
   }

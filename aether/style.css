@@ -61,10 +61,7 @@ button{-webkit-tap-highlight-color:transparent;appearance:none;border:0;backgrou
 @keyframes swing-left{to{transform:translateX(-4%) rotateY(-106deg)}}
 @keyframes swing-right{to{transform:translateX(4%) rotateY(106deg)}}
 #skip{z-index:5;cursor:pointer}
-.gate-seal{display:none;position:absolute;bottom:max(8%,env(safe-area-inset-bottom));left:50%;width:clamp(66px,10vmin,98px);height:auto;transform:translateX(-50%);filter:drop-shadow(0 3px 5px #070d1bb3);pointer-events:none}
-#stage[data-view="gate"] .gate-seal{display:block}
-#skip[data-waiting]:focus-visible{outline:none}
-#skip:focus-visible .gate-seal{outline:2px solid var(--ivory);outline-offset:4px;border-radius:50%}
+#skip:focus-visible{outline-offset:-4px}
 #black{z-index:6;background:#060913;pointer-events:none;transition:opacity .85s}
 #stage:not([data-view="dark"]) #black{opacity:0}
 #stage[data-view="dark"] #black{transition:none}
