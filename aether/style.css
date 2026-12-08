@@ -1,3 +1,4 @@
+@font-face{font-family:"Aether Charter";src:url("assets/charter-letter.woff") format("woff");font-weight:400;font-style:normal;font-display:swap}
 :root{color-scheme:dark;background:#17282d;font-family:Batang,"Noto Serif KR",serif}
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
@@ -16,6 +17,21 @@ button{-webkit-tap-highlight-color:transparent;appearance:none;border:0;backgrou
 .desk{cursor:w-resize}
 .scene-art picture,.scene-art img{display:block;width:100%;height:100%;object-fit:cover;user-select:none}
 .city img{object-position:48% 39%}
+.city::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse 65% 25% at 50% 94%,#eee5cee8 1%,#e7dec6c4 38%,#e4dac152 70%,transparent 100%)}
+.home-imprint{position:absolute;left:0;right:0;bottom:max(3.2%,env(safe-area-inset-bottom));display:grid;justify-items:center;align-content:end;z-index:2;text-align:center;color:#29322f}
+#home-title{margin:0;font:400 clamp(36px,min(6.1vw,9.2vh),92px)/1.12 "Aether Charter","Noto Serif KR",Batang,serif;letter-spacing:.04em;word-spacing:.025em;text-indent:.04em;white-space:nowrap;text-shadow:0 1px 1px #f5ead2a3}
+#home-title:focus{outline:none}
+.home-places{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:clamp(3px,.7vh,10px)}
+.home-places .scene-link{position:static;display:inline-flex;min-height:44px;align-items:center;padding:0 .85em;color:#353a31;text-decoration:none;font:400 clamp(16px,1.35vw,21px)/1 "Aether Charter","Noto Serif KR",Batang,serif;letter-spacing:.12em;transition:color .2s}
+.home-places .scene-link:hover,.home-places .scene-link:focus-visible{color:#893f30}
+.home-places .scene-link:focus-visible{outline:1px dashed #725642;outline-offset:-4px}
+.press-flower{color:#814c38;line-height:1;font:18px Georgia,serif}
+#stage:is([data-view="admitting"],[data-view="reading"]) .city[data-current] .home-imprint{animation:imprint-arrives 1.05s ease-out both}
+@keyframes imprint-arrives{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-aspect-ratio:4/5){
+ .city::after{background:radial-gradient(ellipse 91% 21% at 50% 94%,#eee4cffa 0%,#eae0cbd4 37%,#e5dcc055 76%,transparent 100%)}
+ .home-imprint{bottom:max(4%,env(safe-area-inset-bottom))}
+}
 .cloister img{object-position:54% 60%}
 .archive img{object-position:50% 52%}
 .weather{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}

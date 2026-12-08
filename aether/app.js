@@ -266,7 +266,7 @@ function setScene(panel) {
 function focusSceneControl() {
   const target = currentPanel === archive
     ? (next.disabled ? previous : next)
-    : currentPanel.querySelector('.forward');
+    : currentPanel.querySelector('h1, .forward');
   target.focus({preventScroll:true});
 }
 

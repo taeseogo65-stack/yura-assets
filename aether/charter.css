@@ -27,34 +27,41 @@
 
 
 #inscription{position:absolute;left:12%;top:31.4%;width:76%;height:33%;pointer-events:none}
-.signature-form{color-scheme:light;position:absolute;top:66%;left:16%;right:16%;height:19%;color:#44392c;font-family:"KoPub Batang","Nanum Myeongjo","Noto Serif CJK KR","AppleMyungjo",Batang,Georgia,serif}
+.signature-form{color-scheme:light;position:absolute;top:65.3%;bottom:10.1%;left:8%;right:8%;color:#523d2b;font-family:"Aether Charter","Noto Serif KR",Batang,serif}
 #stage[data-view="signing"] .signature-form{animation:reveal-ink .4s ease-out both}
 @keyframes reveal-ink{from{opacity:0}to{opacity:1}}
-.signature-row{height:67%;display:grid;grid-template-columns:max-content minmax(0,1fr);column-gap:clamp(6px,1.3dvh,11px);align-items:end}
-#signature-title{display:block;margin-bottom:-.25em;font-size:clamp(13px,2.05dvh,17px);letter-spacing:.09em;font-weight:500;line-height:1.2}
+.signature-row{height:100%;display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.9dvh,17px);position:relative}
+.printer-sign{width:clamp(42px,7dvh,66px);display:grid;place-items:center;align-content:center;gap:3px;transform:rotate(-3deg)}
+#signature-mode{display:grid;place-items:center;width:100%;min-height:42px;color:inherit;cursor:pointer}
+#signature-mode img{display:block;width:93%;height:auto;pointer-events:none;opacity:.89;mix-blend-mode:multiply}
+#signature-title{font:400 clamp(15px,2.1dvh,19px)/1.15 "Aether Charter",Batang,serif;letter-spacing:.09em}
 #signature-title:focus{outline:none}
-.signature-field{position:relative;height:100%;border-bottom:1px solid #6f59468f}
-.signature-field::after{content:"";position:absolute;inset:auto 0 -1px;height:2px;pointer-events:none;opacity:0;background:linear-gradient(90deg,transparent,#ffda80 17%,#fff9d0 52%,#ffe5a2 84%,transparent);box-shadow:0 0 7px #ffbd65;transform:scaleX(0);transform-origin:var(--last-ink,70%) 50%}
-#stage:is([data-view="illuminating"],[data-view="admitting"]) .signature-field::after{animation:signed-rule .95s cubic-bezier(.22,.65,.2,1) both}
-@keyframes signed-rule{0%{opacity:0;transform:scaleX(0)}30%{opacity:.95}100%{opacity:.55;transform:scaleX(1)}}
-#signature-pad,#signature-name{position:absolute;inset:0;width:100%;height:100%}
-#signature-pad{touch-action:none;cursor:crosshair}
-#signature-name{appearance:none;background:transparent;border:0;border-radius:0;color:#33372f;font:italic clamp(18px,3.5dvh,29px)/1.1 "AppleMyungjo",Batang,Georgia,serif;text-align:left;padding:0 .15em}
+.signature-field{position:relative;flex:none;height:93%;aspect-ratio:1;border-radius:50%;isolation:isolate;background:radial-gradient(ellipse,#efe1bc18 50%,#957b4e0b 66%,transparent 71%);--rim-color:#77533bb0}
+.signet-rim{position:absolute;inset:0;border-radius:49.2% 50.9% 49.7% 50.5%;border:1.4px solid var(--rim-color);pointer-events:none;transform:rotate(-6deg);color:var(--rim-color)}
+.signet-rim::before,.signet-rim::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
+.signet-rim::before{inset:3.1%;border:.8px solid #866a5092;border-right-color:#866a5038;border-bottom-color:#866a5060}
+.signet-rim::after{inset:6.2%;border:.75px dashed #83644581;border-left-color:transparent;border-bottom-color:#83644540}
+.signet-rim i{position:absolute;display:block;background:currentColor;width:4%;height:4%;transform:translate(-50%,-50%) rotate(45deg);outline:1px solid #e3d0ad}
+.signet-rim i:nth-child(1){top:0;left:50%}.signet-rim i:nth-child(2){top:50%;left:100%}.signet-rim i:nth-child(3){top:100%;left:50%}.signet-rim i:nth-child(4){top:50%;left:0}
+#stage:is([data-view="illuminating"],[data-view="admitting"]) .signet-rim{animation:signet-awakens 1s ease-out both}
+@keyframes signet-awakens{0%{opacity:.85}100%{border-color:#d19b53;color:#bf8940;box-shadow:0 0 2px #fbe5aa,inset 0 0 3px #ffedb9}}
+#signature-pad{position:absolute;inset:5%;width:90%;height:90%;border-radius:50%;touch-action:none;cursor:url("assets/quill-pointer.svg") 2 37,url("assets/quill-pointer.png") 2 37,crosshair}
+#signature-name{position:absolute;left:10%;top:28%;width:80%;height:44%;appearance:none;background:none;border:0;border-radius:0;padding:0 .1em;color:#33372f;font:italic clamp(16px,2.5dvh,24px)/1.25 "AppleMyungjo","Noto Serif KR",Batang,Georgia,serif;text-align:center}
 #signature-name:focus-visible{outline:none}
-.signature-field:focus-within{border-color:#574836}
+.signature-field:focus-within .signet-rim{--rim-color:#65422f}
 #stage:is([data-view="illuminating"],[data-view="admitting"]) #signature-name{color:#fff4c8;text-shadow:0 0 1px #884b21,0 0 5px #cf8b38}
-.pen-tools{display:flex;position:absolute;right:-8px;top:68%;align-items:center}
-.pen-tools button{color:#514939;width:37px;height:36px;cursor:pointer;touch-action:manipulation}
-.pen-tools svg{width:16px;height:16px;overflow:visible;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
-.pen-tools button:disabled{opacity:.33;cursor:default}
-.pen-tools button:focus-visible,#signature-enter:focus-visible{outline:1px solid #785b44;outline-offset:-5px}
-#signature-mode:not([data-typing]) .quill,#signature-mode[data-typing] .keys{display:none}
-#signature-enter:focus-visible{clip-path:none;width:auto;height:auto;right:80px;top:70%;padding:.5em;color:#493d30;background:#e8d8b9;font:inherit;font-size:13px}
-#stage:is([data-view="illuminating"],[data-view="admitting"]) .pen-tools{opacity:0;transition:opacity .22s}
+#signature-clear{position:absolute;left:calc(100% + 4px);bottom:7%;width:33px;height:33px;color:#725a46;font:21px Georgia,serif;cursor:pointer;opacity:.8}
+#signature-clear:disabled{visibility:hidden}
+.signature-form button:focus-visible{outline:1px dashed #785b44;outline-offset:1px;border-radius:3px}
+#signature-enter:focus-visible{clip-path:none;width:auto;height:auto;right:0;bottom:3%;padding:.4em .6em;color:#493d30;background:#e8d8b9;font:15px serif}
+#stage:is([data-view="illuminating"],[data-view="admitting"]) #signature-clear{visibility:hidden}
 @media(max-height:490px){
-  .charter{width:min(88vw,410px);height:95dvh;aspect-ratio:auto}
-  .signature-form{top:65%;height:20%}
-  .pen-tools button{height:32px}
+  .charter{width:min(88vw,410px);height:96dvh;aspect-ratio:auto}
+  .signature-form{top:62.5%;bottom:8.8%}
+  #inscription{top:30%;height:31%}
+  .printer-sign{width:40px;gap:1px}
+  #signature-mode{min-height:32px}
+  #signature-mode img{width:78%}
 }
 @media(prefers-reduced-motion:reduce){
   #stage *,#stage::before{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}

@@ -44,9 +44,9 @@
   function applyMode() {
     pad.hidden = typing;
     name.hidden = !typing;
-    switchMode.hidden = !ctx;
-    switchMode.setAttribute('aria-label', typing ? '손으로 서명하기' : '키보드로 서명하기');
-    switchMode.toggleAttribute('data-typing', typing);
+    switchMode.disabled = !ctx;
+    switchMode.setAttribute('aria-pressed', String(typing));
+    switchMode.setAttribute('aria-label', typing ? '잉크병 · 깃펜으로 바꾸기' : '잉크병 · 이름 입력으로 바꾸기');
     updateControls();
   }
 
@@ -90,12 +90,15 @@
     ctx.strokeStyle = ctx.fillStyle = pigment;
     ctx.lineCap = ctx.lineJoin = 'round';
     for (const line of lines) {
-      const first = line.points[0];
-      ctx.beginPath();
-      ctx.arc(first.x * width, first.y * height, first.nib / 2, 0, Math.PI * 2);
-      ctx.fill();
-      let prev = first;
-      for (const point of line.points.slice(1)) {
+      let prev = null;
+      for (const point of line.points) {
+        if (!prev || point.startsSegment) {
+          ctx.beginPath();
+          ctx.arc(point.x * width, point.y * height, point.nib / 2, 0, Math.PI * 2);
+          ctx.fill();
+          prev = point;
+          continue;
+        }
         ctx.lineWidth = (prev.nib + point.nib) / 2;
         ctx.beginPath();
         ctx.moveTo(prev.x * width, prev.y * height);
@@ -108,8 +111,8 @@
 
   function sample(event, box) {
     return {
-      x: Math.max(0, Math.min(1, (event.clientX - box.left) / box.width)),
-      y: Math.max(0, Math.min(1, (event.clientY - box.top) / box.height)),
+      x: (event.clientX - box.left) / box.width,
+      y: (event.clientY - box.top) / box.height,
       nib: 1.25 + (event.pointerType === 'pen' ? event.pressure : .42) * 2.3
     };
   }
@@ -121,8 +124,14 @@
     const samples = event.getCoalescedEvents?.() || [];
     for (const item of [...samples, event]) {
       const point = sample(item, box);
-      const prev = line.points[line.points.length - 1];
-      if (prev) {
+      if (Math.hypot(point.x - .5, point.y - .5) > .5) {
+        line.outside = true;
+        continue;
+      }
+      point.startsSegment = line.outside;
+      line.outside = false;
+      const prev = line.points.at(-1);
+      if (prev && !point.startsSegment) {
         const step = Math.hypot((point.x - prev.x) * box.width, (point.y - prev.y) * box.height);
         if (step < .4) continue;
         line.length += step;
@@ -138,7 +147,7 @@
     stopCountdown();
     activePointer = event.pointerId;
     pad.setPointerCapture(activePointer);
-    lines.push({points:[], length:0});
+    lines.push({points:[], length:0, outside:false});
     append(event);
     updateControls();
   });
@@ -149,6 +158,7 @@
     if (activePointer !== event.pointerId) return;
     if (event.type === 'pointerup') {
       append(event);
+      if (!lines.at(-1).points.length) lines.pop();
     } else {
       inkLength -= lines.pop().length;
       repaint();
@@ -203,9 +213,8 @@
     updateControls();
     if (stage.dataset.view !== 'signing' || confirm.disabled) return;
     stopCountdown();
-    const field = pad.parentElement.getBoundingClientRect();
+    const field = (typing ? name : pad).getBoundingClientRect();
     const lastX = typing ? .5 : lines.at(-1).points.at(-1).x;
-    form.style.setProperty('--last-ink', (lastX * 100) + '%');
     if (!typing) {
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const began = performance.now();
