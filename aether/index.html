@@ -3,70 +3,91 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#050b10">
-  <meta name="description" content="서약의 문을 열고, 에테르 제국의 기록을 펼치다. 제국력 782년 봄, 루미나 황도 서고.">
-  <title>서약의 문 · 에테르 제국</title>
+  <meta name="theme-color" content="#030508">
+  <meta name="description" content="제국력 782년, 봄. 서약의 문이 열리고 에테르 제국의 첫 장이 펼쳐진다.">
+  <title>에테르 제국 · 서약의 문</title>
   <link rel="icon" href="assets/crest.webp" type="image/webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" href="assets/gate.webp" as="image">
   <link rel="preload" href="assets/book.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=20261208">
+  <link rel="stylesheet" href="style.css?v=20261208-cinematic">
+  <style>html,body{margin:0;background:#020305}body.is-intro{overflow:hidden}#experience[hidden]{display:none}</style>
 </head>
-<body>
-  <div class="atmosphere" aria-hidden="true"></div>
-  <main id="entry">
-    <header class="entry-header">
-      <div class="brand"><img src="assets/crest.webp" alt="" width="42" height="48"><span>에테르 제국 <span class="brand-divider">/</span> 황도 서고</span></div>
-      <span class="era">제국력 782년 · 봄</span>
-    </header>
-    <div class="gate-screen">
-      <div class="threshold" aria-hidden="true">
-        <div class="gate-image"></div><div class="portal"></div>
-        <div class="door-leaf left-leaf"></div><div class="door-leaf right-leaf"></div>
-        <div class="gate-shade"></div>
-      </div>
-      <div class="entry-copy"><div class="gate-title"><p class="eyebrow">에테르 제국 · 세계관 기록</p><h1>서약의 문</h1><p>이 문 너머,<br> 제국의 기록이 잠들어 있다.</p></div><div class="gate-actions"><button id="open" class="stone-button">문을 두드린다</button></div></div>
+<body class="is-intro">
+  <div id="cinematic" data-phase="black" aria-hidden="true">
+    <div class="gate-rig">
+      <div class="gate-architecture"></div>
+      <div class="aperture"></div>
+      <div class="door-leaf door-left"></div>
+      <div class="door-leaf door-right"></div>
+      <div class="door-seam"></div>
+      <div class="gate-vignette"></div>
     </div>
-    <img class="magic-burst" src="assets/burst.webp" alt="" aria-hidden="true">
-    <section id="paper" class="admission" hidden aria-labelledby="admission-title">
-      <div class="oath-page">
-        <p class="book-kicker">루미나 황도 서고</p>
-        <img class="oath-crest" src="assets/crest.webp" alt="에테르 제국의 쌍룡 문장" width="110" height="125">
-        <h2 id="admission-title" tabindex="-1">서고 입회장</h2>
-        <div class="runes" aria-hidden="true"></div>
+    <div class="threshold-light"></div>
+    <div class="light-wash"></div>
+  </div>
+  <button id="skip-intro" class="focus-only" type="button">도입 연출 건너뛰기</button>
+
+  <main id="experience" hidden>
+    <div class="sanctuary" aria-hidden="true"><div class="vault-ghost"></div><div class="shaft shaft-left"></div><div class="shaft shaft-right"></div><div class="haze"></div></div>
+    <canvas id="dust" aria-hidden="true"></canvas>
+    <header class="work-title">
+      <p class="era">제국력 칠백팔십이 년, 봄</p>
+      <img class="imperial-seal" src="assets/crest.webp" alt="에테르 제국의 쌍룡 문장" width="64" height="76">
+      <h1>에테르 제국</h1>
+      <p class="subtitle">문 너머에서, 당신의 이야기가 시작된다.</p>
+      <div class="title-rule" aria-hidden="true"><span></span><img src="assets/divider.webp" alt=""><span></span></div>
+    </header>
+
+    <section id="welcome" class="spread welcome-spread" aria-labelledby="welcome-title">
+      <div class="spread-left welcome-left">
+        <p class="paper-label">루미나 황도 서고</p>
+        <h2 id="welcome-title" tabindex="-1">오래된 문이,<br>당신을 기억한다.</h2>
+        <p class="invitation">이곳에 남겨진 것은<br>제국의 역사와, 아직 끝나지 않은 이야기.</p>
+        <div class="rune-line" aria-hidden="true">ᚨ ᛇ ᚱ ᛟ ᚱ ᛇ ᚨ</div>
         <p class="oath">나는 이 문 안에서 읽은 것을<br>내 이름으로 기억한다.</p>
-        <p class="book-date">제국력 782년 · 봄</p>
+        <p class="paper-footnote">서고 입회장</p>
       </div>
-      <div class="signature-page">
-        <p class="book-kicker">서약자의 기록</p><h3>이름을 남기다</h3>
-        <p class="signature-description">그대의 서명으로<br>잠든 기록을 깨우십시오.</p>
-        <div class="controls"><label id="signature-label" for="name">서명</label><button id="mode" type="button">글자로 서명</button></div>
-        <div class="field"><canvas id="ink" width="900" height="240" aria-label="마우스나 손가락으로 서명. 키보드 사용 시 글자로 서명 버튼을 선택하세요."></canvas><input id="name" hidden maxlength="45" placeholder="이름을 적어주세요" autocomplete="off"><span id="hint">이곳에 서명하세요</span></div>
-        <div class="signature-bottom"><button id="clear" type="button">서명 지우기</button><span id="signature-status" role="status">봉인 대기</span></div>
-        <button id="enter" class="stone-button" disabled>봉인 해제</button>
+      <div class="spread-right welcome-right">
+        <p class="paper-label">서약자의 기록</p>
+        <h2>이름을 남기다</h2>
+        <p class="signature-intro">첫 장에 남길 이름을 적어주세요.</p>
+        <div class="signature-heading"><label for="name">서명</label><button id="mode" class="ink-control" type="button">손으로 쓰기</button></div>
+        <div class="signature-field">
+          <input id="name" autocomplete="off" maxlength="40" placeholder="당신의 이름" aria-describedby="signature-status">
+          <canvas id="ink" width="1000" height="280" hidden aria-label="손가락이나 마우스로 서명하기. 글자로 쓰기 버튼으로 키보드 입력이 가능합니다."></canvas>
+          <span id="ink-hint" hidden>이곳에 서명하세요</span>
+        </div>
+        <div class="signature-details"><button id="clear" class="ink-control" type="button">지우기</button><span id="signature-status" role="status">이름을 기다립니다.</span></div>
+        <button id="enter" class="ink-link" type="button" disabled>기록을 펼치다<span class="ink-link-line" aria-hidden="true"></span></button>
+        <p class="signature-date">제국력 782년 · 봄</p>
       </div>
     </section>
-    <button id="cancel" class="quiet-button" hidden>문 앞으로 돌아가기</button>
-    <footer class="entry-footer"><span>루미나 황도 서고</span><span>제국력 782년의 기록</span></footer>
+
+    <section id="archive" hidden aria-label="에테르 제국 기록집">
+      <article id="reading" class="spread reading-spread" tabindex="-1" aria-labelledby="chapter-title">
+        <div class="spread-left reading-left"><p id="chapter-label" class="paper-label"></p><h2 id="chapter-title"></h2><div id="left-text" class="chapter-text"></div></div>
+        <div class="spread-right reading-right"><div id="right-text" class="chapter-text"></div><div class="chapter-end" aria-hidden="true">ᛟ</div></div>
+      </article>
+      <nav class="book-navigation" aria-label="기록 탐색">
+        <button id="previous" type="button">이전 장</button>
+        <button id="contents-toggle" type="button" aria-haspopup="dialog">목차 <span id="page-count"></span></button>
+        <button id="next" type="button">다음 장</button>
+      </nav>
+    </section>
+
+    <footer class="colophon"><button id="replay" type="button">서약의 문을 다시 열다</button><span>에테르 제국 · 황도 서고</span></footer>
   </main>
-  <main id="book" hidden>
-    <header class="archive-header">
-      <button id="back" class="quiet-button">서고의 문으로</button>
-      <div class="archive-brand"><img src="assets/crest.webp" alt="에테르 제국 문장" width="64" height="76"><div><p class="eyebrow">황도 서고</p><h1>에테르 제국</h1><p>루미나 황도 서고</p></div></div>
-      <span class="era">제국력 782년 · 봄</span>
-    </header>
-    <div class="reading">
-      <aside class="archive-index"><h2>기록 목록</h2><nav aria-label="목차"></nav><span class="index-runes" aria-hidden="true">ᚨ ᛇ ᚱ ᛟ ᚨ</span></aside>
-      <div class="reading-desk">
-        <article class="folio" tabindex="-1" aria-label="제국 기록">
-          <div class="book-page page-left"><p id="chapter-label" class="book-kicker"></p><h2 id="chapter-title"></h2><div id="left-text"></div></div>
-          <aside class="book-page page-right" aria-label="서고 삽화"><img class="archive-illustration" src="assets/book-alt.webp" alt="푸른 책갈피가 달린 오래된 제국의 기록집" loading="lazy"><img class="chapter-ornament" src="assets/divider.webp" alt="" loading="lazy"><p class="illustration-caption">에테르 제국<br>황실 기록보관소</p><div id="right-text" hidden></div></aside>
-        </article>
-        <div class="pagination"><button id="previous" class="stone-button small-button">이전 기록</button><p id="page-count" role="status"></p><button id="next" class="stone-button small-button">다음 기록</button></div>
-      </div>
-    </div>
-    <footer class="archive-footer">에테르 제국 · 세계관 기록</footer>
-  </main>
-  <noscript><p class="noscript">서고의 문을 열려면 브라우저의 JavaScript를 켜 주세요.</p></noscript>
-  <script src="lore.js"></script><script src="app.js?v=20261208"></script>
+
+  <dialog id="contents" aria-labelledby="contents-title">
+    <button id="contents-close" class="dialog-close" type="button" aria-label="목차 닫기">닫기</button>
+    <p class="paper-label">황도 서고</p><h2 id="contents-title">제국의 기록</h2>
+    <ol id="chapter-list"></ol>
+    <p class="contents-note">읽고 싶은 장을 펼치세요.</p>
+  </dialog>
+  <noscript><style>#cinematic,.focus-only{display:none}body.is-intro{overflow:auto}</style><p class="noscript-message">에테르 제국의 기록을 열려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+  <script src="lore.js"></script>
+  <script src="app.js?v=20261208-cinematic"></script>
 </body>
 </html>
