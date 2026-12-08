@@ -11,13 +11,13 @@
   <link rel="icon" href="data:,">
   <link rel="preload" as="image" href="assets/azure-gate.webp">
   <link rel="preload" as="image" href="assets/azure-scroll.webp">
-  <link rel="stylesheet" href="style.css?v=autoplay-1">
+  <link rel="stylesheet" href="style.css?v=signet-1">
   <link rel="stylesheet" href="charter.css?v=azure-1">
   <script defer src="runes.js?v=azure-1"></script>
   <script defer src="audio.js?v=autoplay-1"></script>
   <script defer src="signature.js?v=sound-1"></script>
-  <script defer src="app.js?v=autoplay-1"></script>
-  <script defer src="light.js?v=azure-1"></script>
+  <script defer src="app.js?v=signet-1"></script>
+  <script defer src="light.js?v=signet-1"></script>
 </head>
 <body>
 <main id="stage" data-view="dark" aria-label="에테르 아카데미 작품 표지">
@@ -33,49 +33,16 @@
       <header class="home-imprint">
         <h1 id="home-title" tabindex="-1">에테르 아카데미</h1>
         <nav class="home-places" aria-label="아카데미 둘러보기">
-          <a class="scene-link forward" href="#characters" draggable="false">캐릭터 설명</a>
+          <a class="scene-link forward" href="#characters" draggable="false">캐릭터 소개</a>
           <span class="press-flower" aria-hidden="true">✧</span>
           <a class="scene-link" href="#cloister" draggable="false">세계관</a>
+          <span class="press-flower" aria-hidden="true">✧</span>
+          <a class="scene-link" href="#archive" draggable="false">빈 책</a>
         </nav>
       </header>
     </section>
-    <section class="scene profiles" id="characters" aria-labelledby="people-title" aria-label="캐릭터 설명">
-      <div class="people-art"><picture>
-        <source media="(max-width: 540px) and (max-aspect-ratio: 4/5)" srcset="assets/academy-star-chart-small.webp 840w, assets/academy-star-chart.webp 1536w" sizes="100vw">
-        <img src="assets/academy-star-chart.webp" width="1536" height="1024" draggable="false" decoding="async" alt="푸른 제복을 입은 레인이 별자리 지도 위에 깃펜을 멈추자, 곁에서 턱을 괸 엘리아와 눈이 마주친다.">
-      </picture></div>
-      <article class="people-copy codex-copy">
-        <h2 id="people-title" tabindex="-1">캐릭터 설명</h2>
-        <dl>
-          <dt>레인</dt>
-          <dd>엘리아의 공식 동반자. 마력 출력은 작지만 술식을 정밀하게 다룬다.</dd>
-          <dt>엘리아</dt>
-          <dd>루멘하르트 가문의 딸. 네 원소의 자질을 지녔고, 다섯 살에 오거를 쓰러뜨렸다.</dd>
-          <dt>에리엘</dt>
-          <dd>엘리아가 소환한 S급 빛의 대정령. 결계를 펼치고 마력을 증폭하거나 조율한다.</dd>
-        </dl>
-        <a class="scene-link folio-link forward" href="#cloister" draggable="false">세계관</a>
-      </article>
-    </section>
-    <section class="scene cloister" id="cloister" aria-labelledby="world-title" aria-label="세계관">
-      <div class="scene-art"><picture>
-        <source media="(max-aspect-ratio:4/5)" srcset="assets/azure-world-tall.webp">
-        <img src="assets/azure-world.webp" draggable="false" decoding="async"
-             alt="열린 아치 너머로 파도가 보인다. 바람에 들린 종잇장이 회랑의 긴 그림자를 건넌다.">
-      </picture></div>
-      <canvas class="weather" id="windleaf" aria-hidden="true"></canvas>
-      <article class="world-copy codex-copy">
-        <p class="season">제국력 782년 봄</p>
-        <h2 id="world-title" tabindex="-1">에테르 제국</h2>
-        <dl>
-          <dt>아카데미</dt>
-          <dd>학생들은 소환식에서 평생 한 번뿐인 사역마 계약을 맺는다. 첫 대련제가 끝나면 마법사로서의 등급이 정해진다.</dd>
-          <dt>루멘하르트 가문</dt>
-          <dd>“가장 빛나는 별이 가주가 된다.” 엘리아가 태어나고 레인이 자란 가문의 문언이다.</dd>
-        </dl>
-        <a class="scene-link folio-link forward" href="#archive" draggable="false">서고의 책 펼치기</a>
-      </article>
-    </section>
+    <section class="scene empty-leaf" id="characters" aria-label="캐릭터 소개"></section>
+    <section class="scene empty-leaf" id="cloister" aria-label="세계관"></section>
     <section class="scene archive" id="archive" aria-label="빈 양피지 책이 놓인 필사실">
       <div class="scene-art"><picture>
         <source media="(max-width:600px)" srcset="assets/azure-desk-small.webp">
@@ -129,7 +96,9 @@
   <div id="entry" aria-hidden="true">
     <div class="door left"><i></i></div><div class="door right"><i></i></div>
   </div>
-  <button id="skip" type="button" aria-label="대문 열기"><span class="gate-prompt" aria-hidden="true">대문 열기</span></button>
+  <button id="skip" type="button" aria-label="황실 인장으로 대문 열기">
+    <img class="gate-seal" src="assets/imperial-seal.svg" width="100" height="100" alt="" draggable="false">
+  </button>
   <div id="black" aria-hidden="true"></div>
   <span id="announcement" class="sr-only" role="status"></span>
 </main>

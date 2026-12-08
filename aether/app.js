@@ -273,7 +273,7 @@ function setScene(panel) {
 function focusSceneControl() {
   const target = currentPanel === archive
     ? (next.disabled ? previous : next)
-    : currentPanel.querySelector('h1, h2, .forward');
+    : (currentPanel.querySelector('h1, h2, .forward') || backButton);
   target.focus({preventScroll:true});
 }
 
@@ -359,7 +359,7 @@ async function enter(returnToCharter = false, keyboard = false) {
   finishGateWait();
   gateRequested = false;
   pressStartedAtGate = false;
-  skip.setAttribute('aria-label', '대문 열기');
+  skip.setAttribute('aria-label', '황실 인장으로 대문 열기');
   const keyboardReplay = document.activeElement === replay && replay.matches(':focus-visible');
   stage.dataset.view = 'dark';
   ceremony.hidden = true;

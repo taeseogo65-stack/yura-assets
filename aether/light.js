@@ -4,7 +4,6 @@
   const stage = document.querySelector('#stage');
   const reduced = matchMedia('(prefers-reduced-motion: reduce)');
   const birds = document.querySelector('#swifts');
-  const folio = document.querySelector('#windleaf');
 
   function drawSwifts(ctx, width, height, time) {
     ctx.fillStyle = '#263338';
@@ -34,27 +33,6 @@
       ctx.fill();
       ctx.restore();
     }
-  }
-
-  function drawLeaf(ctx, width, height, time) {
-    const t = Math.min(1, time / 5.8);
-    const x = width * (.78 - .93 * t);
-    const y = height * (.43 + .32 * t + .048 * Math.sin(t * 9));
-    const scale = Math.min(width, height) * (.013 + .017 * t);
-    const twist = Math.sin(t * 7.5 + .55);
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(.16 - .36 * Math.sin(t * 8));
-    ctx.scale(scale, scale);
-    ctx.globalAlpha = Math.min(1, t * 8, (1 - t) * 8);
-    ctx.fillStyle = twist > 0 ? '#e6dec5' : '#a8ae9f';
-    ctx.beginPath();
-    ctx.moveTo(-1.35, -.22);
-    ctx.bezierCurveTo(-.2, .18, .26, -.48, 1.45, -.62);
-    ctx.lineTo(1.04, -.62 + twist * .68);
-    ctx.bezierCurveTo(.68, -.49 + twist * .98, -.46, .28 + twist * .74, -1.35, -.22);
-    ctx.fill();
-    ctx.restore();
   }
 
   function sceneMotion(canvas, draw, duration) {
@@ -114,5 +92,4 @@
   }
 
   sceneMotion(birds, drawSwifts, 6.1);
-  sceneMotion(folio, drawLeaf, 5.8);
 })();
