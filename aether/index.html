@@ -5,28 +5,31 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#05070a">
   <title>에테르 제국 · 서약의 문</title>
-  <link rel="icon" href="assets/crest.webp" type="image/webp">
+  <link rel="icon" href="assets/academy-gate.webp" type="image/webp">
   <style>html,body{margin:0;background:#030405} [hidden]{display:none!important}</style>
-  <link rel="preload" as="image" href="assets/gate.webp">
-  <link rel="preload" as="image" href="assets/scriptorium.webp" media="(min-aspect-ratio: 4/5)">
-  <link rel="preload" as="image" href="assets/scriptorium-portrait.webp" media="not all and (min-aspect-ratio: 4/5)">
-  <link rel="stylesheet" href="style.css?v=wordless-1">
-  <script defer src="app.js?v=wordless-1"></script>
+  <link rel="preload" as="image" href="assets/academy-gate.webp">
+  <link rel="preload" as="image" href="assets/academy-meeting.webp" media="(min-aspect-ratio: 1/1)">
+  <link rel="preload" as="image" href="assets/academy-meeting-portrait.webp" media="not all and (min-aspect-ratio: 1/1)">
+  <link rel="stylesheet" href="style.css?v=academy-cel-1">
+  <script defer src="app.js?v=academy-cel-1"></script>
 </head>
 <body>
-  <main id="stage" data-view="black" aria-label="에테르 제국의 서고">
+  <main id="stage" data-view="black" aria-label="에테르 아카데미">
     <div id="room">
       <div id="camera">
         <div id="artboard">
           <picture>
-            <source media="(min-aspect-ratio: 4/5)" srcset="assets/scriptorium.webp">
-            <img id="scene" src="assets/scriptorium-portrait.webp" alt="용의 갈비뼈가 천장을 받치는 서고. 창에서 비친 빛 아래 빈 책이 펼쳐져 있다." fetchpriority="high" draggable="false">
+            <source media="(min-aspect-ratio: 1/1)" srcset="assets/academy-meeting.webp">
+            <img id="scene" src="assets/academy-meeting-portrait.webp" alt="봄날의 에테르 아카데미. 레인은 깃펜을 들고, 엘리아는 이쪽을 바라보며 빈 책을 내민다." fetchpriority="high" draggable="false">
           </picture>
-          <div id="dust" aria-hidden="true"></div>
+          <div id="petals" aria-hidden="true"></div>
           <button id="book" aria-label="책 가까이 보기" disabled></button>
         </div>
       </div>
       <div class="shade" aria-hidden="true"></div>
+    </div>
+    <div id="reader" aria-hidden="true">
+      <div class="folio"><img src="assets/academy-folio.webp" alt="" draggable="false" fetchpriority="low"></div>
     </div>
     <div id="gateway" aria-hidden="true">
       <div class="stonework">

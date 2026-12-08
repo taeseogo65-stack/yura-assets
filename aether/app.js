@@ -7,12 +7,12 @@ const book = document.querySelector('#book');
 const inspect = document.querySelector('#inspect');
 const controls = document.querySelector('#controls');
 const skip = document.querySelector('#skip');
-const wide = matchMedia('(min-aspect-ratio: 4/5)');
+const wide = matchMedia('(min-aspect-ratio: 1/1)');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 // The book bounds are in the original artwork's pixel coordinates.
-const landscape = { w: 1672, h: 941, x: 555, y: 548, bw: 560, bh: 242 };
-const portrait = { w: 941, h: 1672, x: 268, y: 1055, bw: 408, bh: 197 };
+const landscape = { w: 1672, h: 941, x: 260, y: 744, bw: 1024, bh: 190 };
+const portrait = { w: 941, h: 1672, x: 70, y: 1168, bw: 770, bh: 262 };
 let generation = 0;
 const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -20,27 +20,15 @@ function frameScene() {
   const a = wide.matches ? landscape : portrait;
   const width = stage.clientWidth;
   const height = stage.clientHeight;
-  const cover = Math.max(width / a.w, height / a.h);
+  // Limit cropping on unusually wide displays so both faces and the book stay in shot.
+  const cover = Math.min(Math.max(width / a.w, height / a.h), height / (a.h * .92));
   const bw = a.bw * cover;
   const bh = a.bh * cover;
-  const bookCenter = (a.y + a.bh / 2) * cover;
-  const roomX = (width - a.w * cover) / 2;
-  // Keep the desk in reach when the viewport crops the painting vertically.
-  const roomY = Math.max(height - a.h * cover, Math.min(0,
-    (height - a.h * cover) / 2, height * .83 - bookCenter));
-  let x = roomX;
-  let y = roomY;
-  let zoom = 1;
-  if (stage.dataset.view === 'book') {
-    zoom = Math.max(1.12, Math.min(3.1, width * .9 / bw, height * .75 / bh));
-    x = width / 2 - (a.x + a.bw / 2) * cover * zoom;
-    y = height * .52 - bookCenter * zoom;
-    x = Math.max(width - a.w * cover * zoom, Math.min(0, x));
-    y = Math.max(height - a.h * cover * zoom, Math.min(0, y));
-  }
+  const x = (width - a.w * cover) / 2;
+  const y = (height - a.h * cover) * .76;
   artboard.style.width = a.w * cover + 'px';
   artboard.style.height = a.h * cover + 'px';
-  artboard.style.transform = 'translate(' + x + 'px,' + y + 'px) scale(' + zoom + ')';
+  artboard.style.transform = 'translate(' + x + 'px,' + y + 'px)';
   book.style.left = a.x * cover + 'px';
   book.style.top = a.y * cover + 'px';
   book.style.width = bw + 'px';
@@ -67,14 +55,14 @@ function inspectBook() {
   if (stage.dataset.view !== 'room') return;
   stage.dataset.view = 'book';
   inspect.setAttribute('aria-pressed', 'true');
-  inspect.setAttribute('aria-label', '서고로 돌아가기');
+  inspect.setAttribute('aria-label', '두 사람에게 돌아가기');
   inspect.focus({ preventScroll: true });
   book.disabled = true;
   frameScene();
 }
 
 const gate = new Image();
-gate.src = 'assets/gate.webp';
+gate.src = 'assets/academy-gate.webp';
 const imagesReady = () => Promise.allSettled([gate.decode(), scene.decode()]);
 
 async function openDoor() {
@@ -100,18 +88,16 @@ async function openDoor() {
   if (turn === generation) showRoom(restoreFocus || document.activeElement === skip);
 }
 
-// A few motes catch the light as they cross its path.
+// The breeze stays at the edge of the illustration, away from the faces.
 if (!reducedMotion.matches) {
-  const dust = document.querySelector('#dust');
-  for (let i = 0; i < 22; i++) {
-    const mote = document.createElement('i');
-    mote.style.left = (12 + Math.random() * 78) + '%';
-    mote.style.top = (19 + Math.random() * 53) + '%';
-    mote.style.setProperty('--dx', (8 + Math.random() * 17) + 'px');
-    mote.style.setProperty('--size', (.7 + Math.random() * 1.3) + 'px');
-    mote.style.setProperty('--time', (5 + Math.random() * 5) + 's');
-    mote.style.setProperty('--delay', (-Math.random() * 13) + 's');
-    dust.append(mote);
+  const petals = document.querySelector('#petals');
+  for (let i = 0; i < 7; i++) {
+    const petal = document.createElement('i');
+    petal.style.left = (i % 2 ? 82 + Math.random() * 12 : Math.random() * 11) + '%';
+    petal.style.top = (5 + Math.random() * 68) + '%';
+    petal.style.setProperty('--time', (7 + Math.random() * 5) + 's');
+    petal.style.setProperty('--delay', (-Math.random() * 12) + 's');
+    petals.append(petal);
   }
 }
 
