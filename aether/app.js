@@ -183,6 +183,7 @@ function controls(announce=false) {
   next.disabled = spread === spreads-1;
   book.dataset.spread = spread+1;
   if (announce) {
+    book.dispatchEvent(new CustomEvent('folio-turn',{bubbles:true,detail:{spread}}));
     status.textContent = (spread+1)+'번째 펼침면, 모두 '+spreads+'개';
     if (hadFocus === next && next.disabled) previous.focus({preventScroll:true});
     if (hadFocus === previous && previous.disabled) next.focus({preventScroll:true});
@@ -228,6 +229,7 @@ book.addEventListener('pointermove', event => {
   if (!pointer || pointer.id !== event.pointerId) return;
   const dx = event.clientX-pointer.x, dy = event.clientY-pointer.y;
   if (!pointer.drag) {
+    if (Math.abs(dy)>9 && Math.abs(dy)>Math.abs(dx)) { pointer=null; return; }
     if (Math.abs(dx)<8 || Math.abs(dx)<Math.abs(dy)*1.25) return;
     const dir = dx < 0 ? 1 : -1;
     if (!createTurn(dir)) return;
@@ -252,54 +254,97 @@ book.addEventListener('lostpointercapture',event => release(event,true));
 previous.addEventListener('click',() => {if(performance.now()>ignoreClickUntil) flip(-1)});
 next.addEventListener('click',() => {if(performance.now()>ignoreClickUntil) flip(1)});
 
-function reading(focus=false) {
+const story = document.querySelector('#story');
+const archive = document.querySelector('#archive');
+const panels = Array.from(story.querySelectorAll('.scene'));
+const threadLinks = Array.from(story.querySelectorAll('.thread-link'));
+const gateImage = new Image();
+gateImage.src='assets/threshold.webp';
+const openingReady = Promise.allSettled([gateImage.decode(),document.querySelector('#skyline').decode()]);
+
+function finishEntrance(restoreFocus=false) {
   chapter++;
-  stage.dataset.view = 'reading';
-  book.inert = false;
-  replay.hidden = false;
-  controls();
-  if (focus) next.focus({preventScroll:true});
+  stage.dataset.view='reading';
+  story.inert=false;
+  document.documentElement.classList.remove('gated');
+  if(restoreFocus) threadLinks[0].focus({preventScroll:true});
 }
-const gate = new Image();
-gate.src = 'assets/night-gate.webp';
-const ready = Promise.allSettled([gate.decode(),binding.decode(),document.querySelector('.cloth img').decode()]);
 async function enter() {
-  const take = ++chapter;
-  const restore = document.activeElement === replay;
+  const run=++chapter;
+  const keyboardReplay=document.activeElement===replay && replay.matches(':focus-visible');
+  stage.dataset.view='dark';
+  document.documentElement.classList.add('gated');
+  story.inert=true;
+  window.scrollTo({top:0,behavior:'instant'});
+  if(keyboardReplay) skip.focus({preventScroll:true});
   cancelAnimationFrame(animation);
   animation=0;turn=null;pointer=null;spread=0;
-  controls();paint();
-  status.textContent='';
-  book.inert = true;
-  replay.hidden = true;
-  stage.dataset.view='dark';
-  if (restore) skip.focus({preventScroll:true});
-  await Promise.all([delay(motion.matches?100:350),Promise.race([ready,delay(3200)])]);
-  if (chapter!==take) return;
-  if (motion.matches) { reading(restore);return; }
+  status.textContent='';controls();paint();
+  await Promise.all([delay(motion.matches?80:340),Promise.race([openingReady,delay(3300)])]);
+  if(run!==chapter) return;
+  if(motion.matches){finishEntrance(keyboardReplay);return}
   stage.dataset.view='gate';
-  await delay(840);
-  if (chapter!==take) return;
-  stage.dataset.view='entering';
-  await delay(1480);
-  if (chapter===take) reading(restore || document.activeElement === skip);
+  await delay(900);
+  if(run!==chapter) return;
+  stage.dataset.view='opening';
+  stage.dispatchEvent(new Event('threshold-open'));
+  await delay(1400);
+  if(run===chapter) finishEntrance(keyboardReplay || document.activeElement===skip);
+}
+
+for (const link of threadLinks) {
+  link.addEventListener('click',event=>{
+    const target=document.querySelector(link.hash);
+    if(!target) return;
+    event.preventDefault();
+    const fromKeyboard=event.detail===0;
+    if(fromKeyboard){
+      const focusTarget=target.querySelector('.thread-link,.page-edge:not(:disabled)');
+      focusTarget?.focus({preventScroll:true});
+    }
+    const bounds=target.getBoundingClientRect();
+    const top=window.scrollY + bounds.top + bounds.height*.069;
+    window.scrollTo({top,behavior:motion.matches?'instant':'smooth'});
+  });
 }
 replay.addEventListener('click',enter);
-skip.addEventListener('click',() => reading(true));
-document.addEventListener('keydown',event => {
-  if (stage.dataset.view!=='reading') {
-    if(event.key==='Escape') reading(true);
+skip.addEventListener('click',event=>finishEntrance(event.detail===0));
+document.addEventListener('keydown',event=>{
+  if(stage.dataset.view!=='reading'){
+    if(event.key==='Escape') finishEntrance(true);
     return;
   }
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
-  if(event.key==='ArrowRight' || event.key==='ArrowLeft') {
-    event.preventDefault();
-    flip(event.key==='ArrowRight' ? 1 : -1);
+  if(event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if(event.key!=='ArrowRight' && event.key!=='ArrowLeft') return;
+  const bounds=book.getBoundingClientRect();
+  if(bounds.bottom<0 || bounds.top>innerHeight || (!book.contains(document.activeElement) &&
+     (bounds.top+bounds.bottom)/2>innerHeight*.90)) return;
+  event.preventDefault();
+  flip(event.key==='ArrowRight' ? 1 : -1);
+});
+motion.addEventListener('change',()=>{
+  if(motion.matches && stage.dataset.view!=='reading') finishEntrance();
+  positionScenes();
+});
+
+let scrollFrame=0;
+function positionScenes() {
+  scrollFrame=0;
+  const h=document.documentElement.clientHeight;
+  for(const scene of panels){
+    const bounds=scene.getBoundingClientRect();
+    if(bounds.bottom < -h*.1 || bounds.top >h*1.1) continue;
+    const offset=clamp((h*.5-bounds.top-bounds.height*.5)/h,-1,1);
+    scene.style.setProperty('--pan',motion.matches?'0px':(offset*h*.065).toFixed(1)+'px');
+    if(scene===archive) scene.style.setProperty('--drift',motion.matches?'0px':(-offset*h*.04).toFixed(1)+'px');
   }
-});
-motion.addEventListener('change',() => {
-  if (motion.matches && stage.dataset.view!=='reading') reading();
-});
+}
+function schedulePosition(){
+  if(!scrollFrame) scrollFrame=requestAnimationFrame(positionScenes);
+}
+window.addEventListener('scroll',schedulePosition,{passive:true});
+window.addEventListener('resize',schedulePosition);
 new ResizeObserver(resize).observe(book);
 binding.addEventListener('load',resize);
-controls();resize();enter();
+if('scrollRestoration' in history) history.scrollRestoration='manual';
+controls();resize();positionScenes();enter();
