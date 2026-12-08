@@ -173,6 +173,7 @@ function controls(announce=false) {
 }
 function settle(commit) {
   if (!turn) return;
+  if (commit) stage.dispatchEvent(new Event('leaf-turned'));
   const start = turn.progress, end = commit ? 1 : 0;
   const duration = motion.matches ? 0 : 140+Math.abs(end-start)*640;
   const began = performance.now();
@@ -197,6 +198,7 @@ function flip(direction) {
   if (stage.dataset.view!=='reading' || currentPanel!==archive || performance.now()<acceptSceneInputAfter || pointer || turn ||
       spread+direction < 0 || spread+direction >= spreads) return;
   if (motion.matches || !drawing || !binding.naturalWidth) {
+    stage.dispatchEvent(new Event('leaf-turned'));
     spread += direction;
     controls(true);
     paint();

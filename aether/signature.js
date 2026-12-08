@@ -121,6 +121,7 @@
     const box = pad.getBoundingClientRect();
     if (!box.width || !box.height) return;
     const line = lines[lines.length - 1];
+    const previousLength = inkLength;
     const samples = event.getCoalescedEvents?.() || [];
     for (const item of [...samples, event]) {
       const point = sample(item, box);
@@ -139,6 +140,7 @@
       }
       line.points.push(point);
     }
+    if (inkLength > previousLength) stage.dispatchEvent(new Event('quill-moved'));
     repaint();
   }
 

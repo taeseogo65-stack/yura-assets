@@ -114,3 +114,8 @@ button{-webkit-tap-highlight-color:transparent;appearance:none;border:0;backgrou
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition:none!important}
   .weather{display:none}
 }
+
+#sound-toggle{position:absolute;z-index:7;top:max(env(safe-area-inset-top),clamp(10px,2.8vh,26px));right:max(env(safe-area-inset-right),clamp(10px,2.2vw,32px));width:44px;height:44px;display:grid;place-items:center;border:1px solid #a2bed15e;border-radius:50%;background:#132440ed;color:var(--ivory);cursor:pointer;touch-action:manipulation}
+#sound-toggle:hover,#sound-toggle:focus-visible{color:var(--moon);background:#233e60}
+#stage[data-view="dark"] #sound-toggle:not(:focus-visible){visibility:hidden}
+#sound-toggle[aria-pressed="false"] .sound-waves,#sound-toggle[aria-pressed="true"] .sound-muted{display:none}

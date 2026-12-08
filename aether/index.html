@@ -11,11 +11,12 @@
   <link rel="icon" href="data:,">
   <link rel="preload" as="image" href="assets/azure-gate.webp">
   <link rel="preload" as="image" href="assets/azure-scroll.webp">
-  <link rel="stylesheet" href="style.css?v=azure-1">
+  <link rel="stylesheet" href="style.css?v=sound-1">
   <link rel="stylesheet" href="charter.css?v=azure-1">
   <script defer src="runes.js?v=azure-1"></script>
-  <script defer src="signature.js?v=azure-1"></script>
-  <script defer src="app.js?v=azure-1"></script>
+  <script defer src="audio.js?v=sound-1"></script>
+  <script defer src="signature.js?v=sound-1"></script>
+  <script defer src="app.js?v=sound-1"></script>
   <script defer src="light.js?v=azure-1"></script>
 </head>
 <body>
@@ -118,6 +119,13 @@
       </form>
     </div>
   </div>
+  <button id="sound-toggle" type="button" hidden aria-label="배경음악과 효과음" aria-pressed="false" title="소리 켜기">
+    <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 9h3l5-4v14l-5-4H4z"/>
+      <path class="sound-waves" d="M15.5 8a6 6 0 0 1 0 8m3-10.8a10 10 0 0 1 0 13.6"/>
+      <path class="sound-muted" d="m16 10 4 4m0-4-4 4"/>
+    </svg>
+  </button>
   <div id="entry" aria-hidden="true">
     <div class="door left"><i></i></div><div class="door right"><i></i></div>
   </div>

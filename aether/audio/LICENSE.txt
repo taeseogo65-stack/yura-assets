@@ -1,0 +1,10 @@
+Aether Academy original audio — CC0 1.0 Universal
+
+starlit-cloister.mp3 — 별빛 회랑, an original 54-second chamber piece.
+folio-sounds.wav — door, parchment, page turn, quill and rune sound effects.
+
+The compositions and recordings in these two files were synthesized for this
+project without third-party samples or recordings. They are dedicated under
+CC0 1.0 Universal, including its fallback license.
+
+https://creativecommons.org/publicdomain/zero/1.0/
