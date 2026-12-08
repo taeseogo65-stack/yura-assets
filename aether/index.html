@@ -11,48 +11,87 @@
   <link rel="icon" href="data:,">
   <link rel="preload" as="image" href="assets/ink-threshold.webp">
   <link rel="preload" as="image" href="assets/ink-charter.webp">
-  <link rel="stylesheet" href="style.css?v=folio-2">
-  <link rel="stylesheet" href="charter.css?v=folio-2">
-  <script defer src="runes.js?v=folio-2"></script>
-  <script defer src="signature.js?v=folio-2"></script>
-  <script defer src="app.js?v=folio-2"></script>
-  <script defer src="light.js?v=folio-2"></script>
+  <link rel="stylesheet" href="style.css?v=edition-3">
+  <link rel="stylesheet" href="charter.css?v=edition-3">
+  <script defer src="runes.js?v=edition-3"></script>
+  <script defer src="signature.js?v=edition-3"></script>
+  <script defer src="app.js?v=edition-3"></script>
+  <script defer src="light.js?v=edition-3"></script>
 </head>
 <body>
+<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>
+  <filter id="print-ink" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feMorphology in="SourceGraphic" operator="erode" radius="1" result="dark-edge"/>
+    <feComposite in="SourceGraphic" in2="dark-edge" operator="arithmetic" k2=".68" k3=".32"/>
+    <feComponentTransfer>
+      <feFuncR type="gamma" amplitude="1.015" exponent=".89" offset=".004"/>
+      <feFuncG type="gamma" amplitude="1.01" exponent=".90" offset=".005"/>
+      <feFuncB type="gamma" amplitude="1" exponent=".91" offset=".009"/>
+    </feComponentTransfer>
+  </filter>
+</defs></svg>
 <main id="stage" data-view="dark" aria-label="에테르 아카데미 작품 표지">
   <div id="story" tabindex="-1" inert>
+    <button id="scene-back" type="button" hidden><span class="back-glyph" aria-hidden="true"></span>뒤로</button>
     <section class="scene city" id="city" data-current aria-labelledby="home-title" aria-label="에테르 아카데미">
       <div class="scene-art"><picture>
-        <source media="(max-aspect-ratio:4/5)" srcset="assets/ink-shore-tall.webp">
-        <img id="skyline" src="assets/ink-shore.webp" fetchpriority="high" draggable="false"
-             alt="잿빛 바다 위로 용의 날개뼈가 절벽을 받치고, 아카데미 종탑 끝에 붉은 기가 걸려 있다.">
+        <source media="(max-aspect-ratio:4/5)" srcset="assets/day-shore-tall.webp">
+        <img id="skyline" src="assets/day-shore.webp" fetchpriority="high" draggable="false"
+             alt="푸른 바다 위로 용의 날개뼈가 절벽을 받치고, 아카데미 종탑 끝에 붉은 기가 걸려 있다.">
       </picture></div>
       <canvas class="weather" id="swifts" aria-hidden="true"></canvas>
       <header class="home-imprint">
         <h1 id="home-title" tabindex="-1">에테르 아카데미</h1>
         <nav class="home-places" aria-label="아카데미 둘러보기">
-          <a class="scene-link forward" href="#cloister" aria-label="회랑으로 들어가기">회랑</a>
+          <a class="scene-link forward" href="#characters" draggable="false">캐릭터 설명</a>
           <span class="press-flower" aria-hidden="true">✧</span>
-          <a class="scene-link" href="#archive" aria-label="서고의 책 펼치기">서고</a>
+          <a class="scene-link" href="#cloister" draggable="false">세계관</a>
         </nav>
       </header>
     </section>
-    <section class="scene cloister" id="cloister" aria-label="바닷바람이 드는 회랑">
+    <section class="scene profiles" id="characters" aria-labelledby="people-title" aria-label="캐릭터 설명">
+      <div class="people-art"><picture>
+        <source media="(min-aspect-ratio:4/5) and (max-aspect-ratio:19/10)" srcset="assets/academy-meeting-portrait.webp">
+        <img src="assets/academy-meeting.webp" draggable="false" decoding="async" alt="아카데미 교정에서 한 책을 펼쳐 보고 있는 레인과 엘리아">
+      </picture></div>
+      <article class="people-copy codex-copy">
+        <h2 id="people-title" tabindex="-1">캐릭터 설명</h2>
+        <dl>
+          <dt>레인</dt>
+          <dd>엘리아의 공식 동반자. 마력 출력은 작지만 술식을 정밀하게 다룬다.</dd>
+          <dt>엘리아</dt>
+          <dd>루멘하르트 가문의 딸. 네 원소의 자질을 지녔고, 다섯 살에 오거를 쓰러뜨렸다.</dd>
+          <dt>에리엘</dt>
+          <dd>엘리아가 소환한 S급 빛의 대정령. 결계를 펼치고 마력을 증폭하거나 조율한다.</dd>
+        </dl>
+        <a class="scene-link folio-link forward" href="#cloister" draggable="false">세계관</a>
+      </article>
+    </section>
+    <section class="scene cloister" id="cloister" aria-labelledby="world-title" aria-label="세계관">
       <div class="scene-art"><picture>
-        <source media="(max-aspect-ratio:4/5)" srcset="assets/ink-passage-tall.webp">
-        <img src="assets/ink-passage.webp" draggable="false" decoding="async"
+        <source media="(max-aspect-ratio:4/5)" srcset="assets/day-passage-tall.webp">
+        <img src="assets/day-passage.webp" draggable="false" decoding="async"
              alt="열린 아치 너머로 파도가 보인다. 바람에 들린 종잇장이 회랑의 긴 그림자를 건넌다.">
       </picture></div>
       <canvas class="weather" id="windleaf" aria-hidden="true"></canvas>
-      <a class="scene-link forward" href="#archive" aria-label="필사실의 책 펼치기"></a>
-      <a class="scene-link back-edge" href="#city" aria-label="해안 절벽으로 돌아가기"></a>
+      <article class="world-copy codex-copy">
+        <p class="season">제국력 782년 봄</p>
+        <h2 id="world-title" tabindex="-1">에테르 제국</h2>
+        <dl>
+          <dt>아카데미</dt>
+          <dd>학생들은 소환식에서 평생 한 번뿐인 사역마 계약을 맺는다. 첫 대련제가 끝나면 마법사로서의 등급이 정해진다.</dd>
+          <dt>루멘하르트 가문</dt>
+          <dd>“가장 빛나는 별이 가주가 된다.” 엘리아가 태어나고 레인이 자란 가문의 문언이다.</dd>
+        </dl>
+        <a class="scene-link folio-link forward" href="#archive" draggable="false">서고의 책 펼치기</a>
+      </article>
     </section>
     <section class="scene archive" id="archive" aria-label="빈 양피지 책이 놓인 필사실">
       <div class="scene-art"><picture>
         <source media="(max-aspect-ratio:4/5)" srcset="assets/ink-table-tall.webp">
         <img src="assets/ink-table.webp" alt="" draggable="false" decoding="async">
       </picture></div>
-      <a class="scene-link desk" href="#cloister" aria-label="회랑으로 돌아가기"></a>
+
       <div class="book-seat">
         <div id="book" role="group" aria-label="빈 양피지 책, 좌우로 넘기기">
           <img id="binding" src="assets/ink-volume.webp" width="1536" height="1024" draggable="false"

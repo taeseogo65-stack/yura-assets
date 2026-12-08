@@ -239,6 +239,8 @@ next.addEventListener('click',() => {if(performance.now()>ignoreClickUntil) flip
 const story = document.querySelector('#story');
 const panels = Array.from(story.querySelectorAll('.scene'));
 const archive = document.querySelector('#archive');
+const backButton = document.querySelector('#scene-back');
+const visited = [];
 let currentPanel = panels[0];
 let acceptSceneInputAfter = 0;
 const gateImage = new Image();
@@ -266,19 +268,33 @@ function setScene(panel) {
 function focusSceneControl() {
   const target = currentPanel === archive
     ? (next.disabled ? previous : next)
-    : currentPanel.querySelector('h1, .forward');
+    : currentPanel.querySelector('h1, h2, .forward');
   target.focus({preventScroll:true});
 }
 
-function navigate(panel, keyboard) {
+function navigate(panel, keyboard, returning = false) {
   if (!panel || panel === currentPanel || stage.dataset.view !== 'reading' ||
-      performance.now() < acceptSceneInputAfter) return;
+      (!returning && performance.now() < acceptSceneInputAfter)) return;
   // A double tap on a fading illustration should turn only one scene.
   acceptSceneInputAfter = performance.now() + 560;
+  if (returning) visited.pop();
+  else visited.push(currentPanel);
   setScene(panel);
   status.textContent = panel.getAttribute('aria-label');
   if (keyboard) focusSceneControl();
 }
+
+function goBack(keyboard) {
+  if (stage.dataset.view !== 'reading') return;
+  if (visited.length) navigate(visited.at(-1), keyboard, true);
+  else enter(true, keyboard);
+}
+backButton.addEventListener('click', event => {
+  if (event.detail < 2) goBack(event.detail === 0);
+});
+stage.addEventListener('dragstart', event => {
+  if (event.target !== document.querySelector('#signature-name')) event.preventDefault();
+});
 
 for (const link of story.querySelectorAll('.scene-link')) {
   link.addEventListener('click', event => {
@@ -314,6 +330,7 @@ async function admit(event) {
   ceremony.hidden = true;
   signatureForm.hidden = true;
   stage.dataset.view = 'reading';
+  backButton.hidden = false;
   story.inert = false;
   status.textContent = currentPanel.getAttribute('aria-label');
   acceptSceneInputAfter = performance.now() + 300;
@@ -322,7 +339,7 @@ async function admit(event) {
 }
 stage.addEventListener('charter-signed', admit);
 
-async function enter() {
+async function enter(returnToCharter = false, keyboard = false) {
   const run = ++chapter;
   const keyboardReplay = document.activeElement === replay && replay.matches(':focus-visible');
   stage.dataset.view = 'dark';
@@ -330,6 +347,8 @@ async function enter() {
   signatureForm.hidden = true;
   signatureForm.inert = true;
   story.inert = true;
+  backButton.hidden = true;
+  visited.length = 0;
   setScene(panels[0]);
   stage.dispatchEvent(new Event('entrance-reset'));
   if (keyboardReplay) skip.focus({preventScroll:true});
@@ -342,6 +361,10 @@ async function enter() {
   status.textContent = '';
   controls();
   paint();
+  if (returnToCharter) {
+    showSignature(keyboard);
+    return;
+  }
   await Promise.all([delay(motion.matches ? 0 : 480), Promise.race([openingReady,delay(3300)])]);
   if (run !== chapter) return;
   if (motion.matches) {
@@ -370,13 +393,20 @@ document.addEventListener('keydown', event => {
     return;
   }
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return;
+  if (event.key === 'Escape') {
+    event.preventDefault();
+    goBack(true);
+    return;
+  }
   if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
   const direction = event.key === 'ArrowRight' ? 1 : -1;
   event.preventDefault();
   if (currentPanel === archive && (direction > 0 || spread > 0)) {
     flip(direction);
+  } else if (direction < 0) {
+    goBack(true);
   } else {
-    navigate(panels[panels.indexOf(currentPanel) + direction], true);
+    navigate(panels[panels.indexOf(currentPanel) + 1], true);
   }
 });
 motion.addEventListener('change', () => {

@@ -1,9 +1,9 @@
 /* The two lips travel independently over the painted sheet as it unfurls. */
-#stage::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 49% 43%,#2032365c,#0c161ae8 84%),linear-gradient(115deg,#16252985,#0f1b20c9),url("assets/ink-table.webp") 50% 45%/cover}
+#stage::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 49% 43%,#37444738,#14242bbb 84%),linear-gradient(115deg,#2a3e496e,#182b329b),url("assets/ink-table.webp") 50% 45%/cover}
 #story{opacity:0;visibility:hidden}
 #stage:is([data-view="admitting"],[data-view="reading"]) #story{opacity:1;visibility:visible;transition:opacity .7s ease}
 #ceremony{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-.charter{position:relative;isolation:isolate;width:min(89vw,57dvh,445px);aspect-ratio:2/3;filter:drop-shadow(0 10px 7px #07101266) drop-shadow(0 28px 32px #070f14a8)}
+.charter{position:relative;isolation:isolate;width:min(95vw,63dvh,505px);aspect-ratio:2/3;filter:drop-shadow(0 10px 7px #07101266) drop-shadow(0 28px 32px #070f14a8)}
 .charter-piece{position:absolute;inset:0;background:url("assets/ink-charter.webp") center/100% 100% no-repeat;pointer-events:none}
 .charter-piece.middle{clip-path:inset(7.7% 0 8.1%)}
 .charter-piece.upper{clip-path:inset(0 0 92% )}
@@ -26,8 +26,8 @@
 @keyframes charter-release{to{opacity:0;transform:translateY(-1.2%) scale(1.035)}}
 
 
-#inscription{position:absolute;left:12%;top:31.4%;width:76%;height:33%;pointer-events:none}
-.signature-form{color-scheme:light;position:absolute;top:65.3%;bottom:10.1%;left:8%;right:8%;color:#523d2b;font-family:"Aether Charter","Noto Serif KR",Batang,serif}
+#inscription{position:absolute;left:12%;top:30.4%;width:76%;height:26.7%;pointer-events:none}
+.signature-form{color-scheme:light;position:absolute;top:58.2%;bottom:8.7%;left:8%;right:8%;color:#523d2b;font-family:"Aether Charter","Noto Serif KR",Batang,serif}
 #stage[data-view="signing"] .signature-form{animation:reveal-ink .4s ease-out both}
 @keyframes reveal-ink{from{opacity:0}to{opacity:1}}
 .signature-row{height:100%;display:flex;align-items:center;justify-content:center;gap:clamp(8px,1.9dvh,17px);position:relative}
@@ -36,7 +36,7 @@
 #signature-mode img{display:block;width:93%;height:auto;pointer-events:none;opacity:.89;mix-blend-mode:multiply}
 #signature-title{font:400 clamp(15px,2.1dvh,19px)/1.15 "Aether Charter",Batang,serif;letter-spacing:.09em}
 #signature-title:focus{outline:none}
-.signature-field{position:relative;flex:none;height:93%;aspect-ratio:1;border-radius:50%;isolation:isolate;background:radial-gradient(ellipse,#efe1bc18 50%,#957b4e0b 66%,transparent 71%);--rim-color:#77533bb0}
+.signature-field{position:relative;flex:none;height:95%;aspect-ratio:1;border-radius:50%;isolation:isolate;background:radial-gradient(ellipse,#efe1bc18 50%,#957b4e0b 66%,transparent 71%);--rim-color:#77533bb0}
 .signet-rim{position:absolute;inset:0;border-radius:49.2% 50.9% 49.7% 50.5%;border:1.4px solid var(--rim-color);pointer-events:none;transform:rotate(-6deg);color:var(--rim-color)}
 .signet-rim::before,.signet-rim::after{content:"";position:absolute;border-radius:50%;pointer-events:none}
 .signet-rim::before{inset:3.1%;border:.8px solid #866a5092;border-right-color:#866a5038;border-bottom-color:#866a5060}
@@ -45,7 +45,7 @@
 .signet-rim i:nth-child(1){top:0;left:50%}.signet-rim i:nth-child(2){top:50%;left:100%}.signet-rim i:nth-child(3){top:100%;left:50%}.signet-rim i:nth-child(4){top:50%;left:0}
 #stage:is([data-view="illuminating"],[data-view="admitting"]) .signet-rim{animation:signet-awakens 1s ease-out both}
 @keyframes signet-awakens{0%{opacity:.85}100%{border-color:#d19b53;color:#bf8940;box-shadow:0 0 2px #fbe5aa,inset 0 0 3px #ffedb9}}
-#signature-pad{position:absolute;inset:5%;width:90%;height:90%;border-radius:50%;touch-action:none;cursor:url("assets/quill-pointer.svg") 2 37,url("assets/quill-pointer.png") 2 37,crosshair}
+#signature-pad{position:absolute;inset:3.5%;width:93%;height:93%;border-radius:50%;touch-action:none;cursor:url("assets/quill-pointer.svg") 2 37,url("assets/quill-pointer.png") 2 37,crosshair}
 #signature-name{position:absolute;left:10%;top:28%;width:80%;height:44%;appearance:none;background:none;border:0;border-radius:0;padding:0 .1em;color:#33372f;font:italic clamp(16px,2.5dvh,24px)/1.25 "AppleMyungjo","Noto Serif KR",Batang,Georgia,serif;text-align:center}
 #signature-name:focus-visible{outline:none}
 .signature-field:focus-within .signet-rim{--rim-color:#65422f}
@@ -57,8 +57,9 @@
 #stage:is([data-view="illuminating"],[data-view="admitting"]) #signature-clear{visibility:hidden}
 @media(max-height:490px){
   .charter{width:min(88vw,410px);height:96dvh;aspect-ratio:auto}
-  .signature-form{top:62.5%;bottom:8.8%}
-  #inscription{top:30%;height:31%}
+  .signature-form{top:57%;bottom:8%}
+  .signature-field{aspect-ratio:1.25}
+  #inscription{top:30%;height:26%}
   .printer-sign{width:40px;gap:1px}
   #signature-mode{min-height:32px}
   #signature-mode img{width:78%}
