@@ -3,55 +3,41 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#05070a">
-  <title>에테르 제국 · 서약의 문</title>
-  <link rel="icon" href="assets/academy-gate.webp" type="image/webp">
-  <style>html,body{margin:0;background:#030405} [hidden]{display:none!important}</style>
-  <link rel="preload" as="image" href="assets/academy-gate.webp">
-  <link rel="preload" as="image" href="assets/academy-meeting.webp" media="(min-aspect-ratio: 1/1)">
-  <link rel="preload" as="image" href="assets/academy-meeting-portrait.webp" media="not all and (min-aspect-ratio: 1/1)">
-  <link rel="stylesheet" href="style.css?v=academy-cel-1">
-  <script defer src="app.js?v=academy-cel-1"></script>
+  <meta name="theme-color" content="#03050b">
+  <title>에테르 아카데미 · 빈 마도서</title>
+  <style>html,body{margin:0;background:#03050b}[hidden]{display:none!important}</style>
+  <link rel="icon" type="image/webp" href="assets/night-gate.webp">
+  <link rel="preload" as="image" href="assets/night-gate.webp">
+  <link rel="preload" as="image" href="assets/night-folio.webp">
+  <link rel="stylesheet" href="style.css?v=night-folio-1">
+  <script defer src="app.js?v=night-folio-1"></script>
 </head>
 <body>
-  <main id="stage" data-view="black" aria-label="에테르 아카데미">
-    <div id="room">
-      <div id="camera">
-        <div id="artboard">
-          <picture>
-            <source media="(min-aspect-ratio: 1/1)" srcset="assets/academy-meeting.webp">
-            <img id="scene" src="assets/academy-meeting-portrait.webp" alt="봄날의 에테르 아카데미. 레인은 깃펜을 들고, 엘리아는 이쪽을 바라보며 빈 책을 내민다." fetchpriority="high" draggable="false">
-          </picture>
-          <div id="petals" aria-hidden="true"></div>
-          <button id="book" aria-label="책 가까이 보기" disabled></button>
+  <main id="stage" data-view="dark" aria-label="에테르 아카데미의 빈 마도서">
+    <section class="study" aria-label="책장 넘기기">
+      <picture class="cloth" aria-hidden="true">
+        <source media="(max-aspect-ratio: 4/5)" srcset="assets/night-silk-vertical.webp">
+        <img src="assets/night-silk.webp" alt="" draggable="false">
+      </picture>
+      <div class="book-shell">
+        <div id="book" role="group" aria-label="빈 마도서" inert>
+          <img id="binding" src="assets/night-folio.webp" alt="남색 리본이 달린 마도서. 달빛 아래 빈 양피지 두 쪽이 펼쳐져 있다." fetchpriority="high" draggable="false">
+          <canvas id="paper" aria-hidden="true"></canvas>
+          <button class="page-edge previous" aria-label="이전 책장" disabled></button>
+          <button class="page-edge next" aria-label="다음 책장"></button>
         </div>
       </div>
-      <div class="shade" aria-hidden="true"></div>
-    </div>
-    <div id="reader" aria-hidden="true">
-      <div class="folio"><img src="assets/academy-folio.webp" alt="" draggable="false" fetchpriority="low"></div>
-    </div>
-    <div id="gateway" aria-hidden="true">
-      <div class="stonework">
-        <div class="wall"></div>
-        <div class="leaf left"></div>
-        <div class="leaf right"></div>
-      </div>
-    </div>
-    <div id="dark" aria-hidden="true"></div>
-    <nav id="controls" aria-label="장면 조작" hidden>
-      <button id="replay" class="control" aria-label="문이 열리는 장면 다시 보기">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.1 9a7.6 7.6 0 1 1-.45 5.25M5 4.8v4.7h4.7"/></svg>
+      <button id="replay" aria-label="처음부터 다시 보기" hidden>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9.6 20.7v-8.3a6.4 6.4 0 0 1 12.8 0v8.3m-15.8.1h18.8M13 20.6v-7.9c0-1.8 1.2-3.3 3-4.1 1.8.8 3 2.3 3 4.1v7.9M16 9.2v11.1"/></svg>
       </button>
-      <button id="inspect" class="control" aria-label="책 가까이 보기" aria-pressed="false">
-        <svg class="open-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5.3c2.8-.6 6.2-.2 9 2.1 2.8-2.3 6.2-2.7 9-2.1v13.1c-3-.5-6.2.1-9 2-2.8-1.9-6-2.5-9-2zM12 7.4v13"/></svg>
-        <svg class="back-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m10.5 5-7 7 7 7M4 12h11c3 0 5 2 5 5"/></svg>
-      </button>
-    </nav>
-    <button class="skip control" id="skip" aria-label="문 열림 건너뛰기">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 5 9 7-9 7zm12 0v14"/></svg>
-    </button>
+    </section>
+    <div id="entry" aria-hidden="true">
+      <div class="arch"><div class="masonry"></div><div class="door door-l"></div><div class="door door-r"></div></div>
+    </div>
+    <button id="skip" aria-label="바로 책 펼치기"></button>
+    <div id="ink" aria-hidden="true"></div>
+    <span id="announcement" class="sr-only" role="status"></span>
   </main>
-  <noscript><style>#gateway,#dark,#skip,#book{display:none}#room{opacity:1}#artboard{inset:0;width:100%;height:100%}#scene{object-fit:cover}</style></noscript>
+  <noscript><style>#entry,#skip,#ink,.page-edge{display:none!important}.study,.book-shell{opacity:1!important;transform:none!important}</style></noscript>
 </body>
 </html>
