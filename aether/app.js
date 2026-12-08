@@ -299,11 +299,15 @@ function showSignature(focus = false) {
   if (focus) document.querySelector('#signature-title').focus({preventScroll:true});
 }
 
-async function admit() {
+async function admit(event) {
   if (stage.dataset.view !== 'signing') return;
   const run = ++chapter;
   const keyboard = document.activeElement?.matches(':focus-visible');
   signatureForm.inert = true;
+  stage.dataset.view = 'illuminating';
+  status.textContent = '서명한 자리에서 룬이 빛납니다.';
+  await manuscript.illuminate(event.detail.clientX, motion.matches);
+  if (chapter !== run) return;
   stage.dataset.view = 'admitting';
   await waitForMotion(ceremony);
   if (chapter !== run) return;
@@ -311,6 +315,7 @@ async function admit() {
   signatureForm.hidden = true;
   stage.dataset.view = 'reading';
   story.inert = false;
+  status.textContent = currentPanel.getAttribute('aria-label');
   acceptSceneInputAfter = performance.now() + 300;
   stage.dispatchEvent(new Event('reading-ready'));
   if (keyboard) focusSceneControl();

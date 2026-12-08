@@ -9,11 +9,12 @@
   <link rel="icon" href="data:,">
   <link rel="preload" as="image" href="assets/ink-threshold.webp">
   <link rel="preload" as="image" href="assets/ink-charter.webp">
-  <link rel="stylesheet" href="style.css?v=charter-1">
-  <link rel="stylesheet" href="charter.css?v=charter-1">
-  <script defer src="signature.js?v=charter-1"></script>
-  <script defer src="app.js?v=charter-1"></script>
-  <script defer src="light.js?v=charter-1"></script>
+  <link rel="stylesheet" href="style.css?v=runic-1">
+  <link rel="stylesheet" href="charter.css?v=runic-1">
+  <script defer src="runes.js?v=runic-1"></script>
+  <script defer src="signature.js?v=runic-1"></script>
+  <script defer src="app.js?v=runic-1"></script>
+  <script defer src="light.js?v=runic-1"></script>
 </head>
 <body>
 <main id="stage" data-view="dark" aria-label="에테르 아카데미 작품 표지">
@@ -57,20 +58,27 @@
   </div>
   <div id="ceremony" hidden>
     <div class="charter">
-      <div class="charter-piece middle" aria-hidden="true"></div>
+      <div class="charter-piece middle" aria-hidden="true"><canvas id="inscription"></canvas></div>
       <div class="charter-piece upper" aria-hidden="true"></div>
       <div class="charter-piece lower" aria-hidden="true"></div>
       <form id="signature-form" class="signature-form" aria-labelledby="signature-title" autocomplete="off" hidden>
-        <h2 id="signature-title" tabindex="-1">서명</h2>
-        <div class="signature-field">
-          <canvas id="signature-pad" aria-label="손가락이나 마우스로 이름을 쓰는 서명칸"></canvas>
-          <input id="signature-name" type="text" placeholder="이름을 적어 주세요" aria-label="서명할 이름" maxlength="40" autocomplete="off" spellcheck="false" hidden>
+        <span class="sr-only" id="signature-help">손가락이나 마우스로 서명하세요. 마지막 획을 마치고 잠시 기다리면 입장합니다. 키보드로도 이름을 쓸 수 있습니다.</span>
+        <div class="signature-row">
+          <span id="signature-title" tabindex="-1">서명</span>
+          <div class="signature-field">
+            <canvas id="signature-pad" aria-label="손으로 서명하는 칸" aria-describedby="signature-help"></canvas>
+            <input id="signature-name" type="text" aria-label="서명할 이름" aria-describedby="signature-help" enterkeyhint="done" maxlength="40" autocomplete="off" spellcheck="false" hidden>
+          </div>
         </div>
         <div class="pen-tools">
-          <button id="signature-mode" type="button">키보드로 쓰기</button>
-          <button id="signature-clear" type="button" disabled>다시 쓰기</button>
+          <button id="signature-mode" type="button" aria-label="키보드로 서명하기">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><g class="keys"><rect x="2.5" y="6.5" width="19" height="11" rx="1.4"/><path d="M5.5 10h1m2.5 0h1m2.5 0h1m2.5 0h1m-11 4h9"/></g><path class="quill" d="M4 20c4-4 4-8 9-14 2-2 4-3 8-3-1 6-4 11-9 12l-3 1m2-4 4-1"/></svg>
+          </button>
+          <button id="signature-clear" type="button" aria-label="서명 지우기" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8.5 6-4 4 4 4M5 10h9a5 5 0 0 1 0 10h-3"/></svg>
+          </button>
         </div>
-        <button id="signature-enter" type="submit" disabled>서명하고 입장</button>
+        <button id="signature-enter" type="submit" class="sr-only" disabled>서명 마치기</button>
       </form>
     </div>
   </div>

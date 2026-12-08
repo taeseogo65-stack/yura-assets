@@ -42,8 +42,8 @@ button{-webkit-tap-highlight-color:transparent;appearance:none;border:0;backgrou
 #black{z-index:6;background:#080d0e;pointer-events:none;transition:opacity .85s}
 #stage:not([data-view="dark"]) #black{opacity:0}
 #stage[data-view="dark"] #black{transition:none}
-#stage:is([data-view="unrolling"],[data-view="signing"],[data-view="admitting"],[data-view="reading"]) #entry,
-#stage:is([data-view="signing"],[data-view="admitting"],[data-view="reading"]) :is(#skip,#black){display:none}
+#stage:is([data-view="unrolling"],[data-view="signing"],[data-view="illuminating"],[data-view="admitting"],[data-view="reading"]) #entry,
+#stage:is([data-view="signing"],[data-view="illuminating"],[data-view="admitting"],[data-view="reading"]) :is(#skip,#black){display:none}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 @media(max-aspect-ratio:4/5){
   #book{width:92%}

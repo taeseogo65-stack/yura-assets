@@ -13,6 +13,23 @@
   let activePointer = null;
   let inkLength = 0;
   let typing = !ctx;
+  let composing = false;
+  let pending = 0;
+  let glowFrame = 0;
+  let glow = 0;
+
+  function stopCountdown() {
+    clearTimeout(pending);
+    pending = 0;
+  }
+
+  function settleSignature() {
+    stopCountdown();
+    updateControls();
+    if (!confirm.disabled && !composing && stage.dataset.view === 'signing') {
+      pending = setTimeout(() => form.requestSubmit(), 2200);
+    }
+  }
 
   function hasName() {
     return /[^\p{White_Space}\p{Cf}\p{Cc}]/u.test(name.value);
@@ -20,7 +37,7 @@
 
   function updateControls() {
     const valid = typing ? hasName() : inkLength >= 8 && activePointer === null;
-    confirm.disabled = !valid;
+    confirm.disabled = composing || !valid;
     clear.disabled = typing ? !name.value : !lines.length;
   }
 
@@ -28,11 +45,16 @@
     pad.hidden = typing;
     name.hidden = !typing;
     switchMode.hidden = !ctx;
-    switchMode.textContent = typing ? '손글씨로 쓰기' : '키보드로 쓰기';
+    switchMode.setAttribute('aria-label', typing ? '손으로 서명하기' : '키보드로 서명하기');
+    switchMode.toggleAttribute('data-typing', typing);
     updateControls();
   }
 
   function reset() {
+    stopCountdown();
+    cancelAnimationFrame(glowFrame);
+    glow = 0;
+    composing = false;
     if (activePointer !== null && pad.hasPointerCapture(activePointer)) pad.releasePointerCapture(activePointer);
     lines = [];
     activePointer = null;
@@ -54,7 +76,18 @@
     }
     ctx.setTransform(w / width, 0, 0, h / height, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    ctx.strokeStyle = ctx.fillStyle = '#263634';
+    let pigment = '#30372f';
+    if (glow && lines.length) {
+      const last = lines[lines.length - 1].points.at(-1);
+      const radius = Math.max(1, Math.hypot(width, height) * glow * 1.3);
+      const halo = ctx.createRadialGradient(last.x * width, last.y * height, 0, last.x * width, last.y * height, radius);
+      halo.addColorStop(0, '#fff3bd');
+      halo.addColorStop(.72, '#ffedb5');
+      halo.addColorStop(.88, '#b97b3d');
+      halo.addColorStop(1, '#30372f');
+      pigment = halo;
+    }
+    ctx.strokeStyle = ctx.fillStyle = pigment;
     ctx.lineCap = ctx.lineJoin = 'round';
     for (const line of lines) {
       const first = line.points[0];
@@ -102,6 +135,7 @@
 
   pad.addEventListener('pointerdown', event => {
     if (stage.dataset.view !== 'signing' || typing || activePointer !== null || !event.isPrimary || event.button !== 0) return;
+    stopCountdown();
     activePointer = event.pointerId;
     pad.setPointerCapture(activePointer);
     lines.push({points:[], length:0});
@@ -120,7 +154,8 @@
       repaint();
     }
     activePointer = null;
-    updateControls();
+    if (event.type === 'pointerup') settleSignature();
+    else updateControls();
   }
   pad.addEventListener('pointerup', endStroke);
   pad.addEventListener('pointercancel', endStroke);
@@ -129,13 +164,17 @@
 
   switchMode.addEventListener('click', () => {
     if (activePointer !== null) return;
+    stopCountdown();
+    composing = false;
     typing = !typing;
     applyMode();
     if (typing) name.focus({preventScroll:true});
     else repaint();
+    settleSignature();
   });
   clear.addEventListener('click', () => {
     if (activePointer !== null) return;
+    stopCountdown();
     if (typing) {
       name.value = '';
       name.focus({preventScroll:true});
@@ -146,15 +185,38 @@
     }
     updateControls();
   });
-  name.addEventListener('input', updateControls);
+  name.addEventListener('compositionstart', () => {
+    composing = true;
+    stopCountdown();
+    updateControls();
+  });
+  name.addEventListener('compositionend', () => {
+    composing = false;
+    settleSignature();
+  });
+  name.addEventListener('input', settleSignature);
   name.addEventListener('keydown', event => {
-    if (event.key === 'Enter' && event.isComposing) event.preventDefault();
+    if (event.key === 'Enter' && (composing || event.isComposing || event.keyCode === 229)) event.preventDefault();
   });
   form.addEventListener('submit', event => {
     event.preventDefault();
     updateControls();
     if (stage.dataset.view !== 'signing' || confirm.disabled) return;
-    stage.dispatchEvent(new Event('charter-signed'));
+    stopCountdown();
+    const field = pad.parentElement.getBoundingClientRect();
+    const lastX = typing ? .5 : lines.at(-1).points.at(-1).x;
+    form.style.setProperty('--last-ink', (lastX * 100) + '%');
+    if (!typing) {
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const began = performance.now();
+      function lightStroke(now) {
+        glow = reduced ? 1 : Math.max(0, Math.min(1, (now - began) / 480));
+        repaint();
+        if (glow < 1) glowFrame = requestAnimationFrame(lightStroke);
+      }
+      glowFrame = requestAnimationFrame(lightStroke);
+    }
+    stage.dispatchEvent(new CustomEvent('charter-signed', {detail:{clientX:field.left + field.width * lastX}}));
   });
   stage.addEventListener('entrance-reset', reset);
   stage.addEventListener('reading-ready', reset);
