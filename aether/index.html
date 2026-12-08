@@ -3,40 +3,29 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-  <meta name="theme-color" content="#17282d">
+  <meta name="theme-color" content="#101b37">
   <title>에테르 아카데미 · 바람의 서고</title>
-  <style>html,body{margin:0;background:#10191c}[hidden]{display:none!important}</style>
+  <style>html,body{margin:0;background:#091026}[hidden]{display:none!important}</style>
   <link rel="preload" as="font" type="font/woff" href="assets/charter-letter.woff" crossorigin>
-  <link rel="preload" as="image" href="assets/inkwell-mark.webp">
+  <link rel="preload" as="image" href="assets/azure-inkwell.webp">
   <link rel="icon" href="data:,">
-  <link rel="preload" as="image" href="assets/ink-threshold.webp">
-  <link rel="preload" as="image" href="assets/ink-charter.webp">
-  <link rel="stylesheet" href="style.css?v=edition-3">
-  <link rel="stylesheet" href="charter.css?v=edition-3">
-  <script defer src="runes.js?v=edition-3"></script>
-  <script defer src="signature.js?v=edition-3"></script>
-  <script defer src="app.js?v=edition-3"></script>
-  <script defer src="light.js?v=edition-3"></script>
+  <link rel="preload" as="image" href="assets/azure-gate.webp">
+  <link rel="preload" as="image" href="assets/azure-scroll.webp">
+  <link rel="stylesheet" href="style.css?v=azure-1">
+  <link rel="stylesheet" href="charter.css?v=azure-1">
+  <script defer src="runes.js?v=azure-1"></script>
+  <script defer src="signature.js?v=azure-1"></script>
+  <script defer src="app.js?v=azure-1"></script>
+  <script defer src="light.js?v=azure-1"></script>
 </head>
 <body>
-<svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute"><defs>
-  <filter id="print-ink" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
-    <feMorphology in="SourceGraphic" operator="erode" radius="1" result="dark-edge"/>
-    <feComposite in="SourceGraphic" in2="dark-edge" operator="arithmetic" k2=".68" k3=".32"/>
-    <feComponentTransfer>
-      <feFuncR type="gamma" amplitude="1.015" exponent=".89" offset=".004"/>
-      <feFuncG type="gamma" amplitude="1.01" exponent=".90" offset=".005"/>
-      <feFuncB type="gamma" amplitude="1" exponent=".91" offset=".009"/>
-    </feComponentTransfer>
-  </filter>
-</defs></svg>
 <main id="stage" data-view="dark" aria-label="에테르 아카데미 작품 표지">
   <div id="story" tabindex="-1" inert>
     <button id="scene-back" type="button" hidden><span class="back-glyph" aria-hidden="true"></span>뒤로</button>
     <section class="scene city" id="city" data-current aria-labelledby="home-title" aria-label="에테르 아카데미">
       <div class="scene-art"><picture>
-        <source media="(max-aspect-ratio:4/5)" srcset="assets/day-shore-tall.webp">
-        <img id="skyline" src="assets/day-shore.webp" fetchpriority="high" draggable="false"
+        <source media="(max-aspect-ratio:4/5)" srcset="assets/azure-shore-tall.webp">
+        <img id="skyline" src="assets/azure-shore.webp" fetchpriority="high" draggable="false"
              alt="푸른 바다 위로 용의 날개뼈가 절벽을 받치고, 아카데미 종탑 끝에 붉은 기가 걸려 있다.">
       </picture></div>
       <canvas class="weather" id="swifts" aria-hidden="true"></canvas>
@@ -69,8 +58,8 @@
     </section>
     <section class="scene cloister" id="cloister" aria-labelledby="world-title" aria-label="세계관">
       <div class="scene-art"><picture>
-        <source media="(max-aspect-ratio:4/5)" srcset="assets/day-passage-tall.webp">
-        <img src="assets/day-passage.webp" draggable="false" decoding="async"
+        <source media="(max-aspect-ratio:4/5)" srcset="assets/azure-world-tall.webp">
+        <img src="assets/azure-world.webp" draggable="false" decoding="async"
              alt="열린 아치 너머로 파도가 보인다. 바람에 들린 종잇장이 회랑의 긴 그림자를 건넌다.">
       </picture></div>
       <canvas class="weather" id="windleaf" aria-hidden="true"></canvas>
@@ -88,14 +77,14 @@
     </section>
     <section class="scene archive" id="archive" aria-label="빈 양피지 책이 놓인 필사실">
       <div class="scene-art"><picture>
-        <source media="(max-aspect-ratio:4/5)" srcset="assets/ink-table-tall.webp">
-        <img src="assets/ink-table.webp" alt="" draggable="false" decoding="async">
+        <source media="(max-width:600px)" srcset="assets/azure-desk-small.webp">
+        <img src="assets/azure-desk.webp" alt="" draggable="false" decoding="async">
       </picture></div>
 
       <div class="book-seat">
         <div id="book" role="group" aria-label="빈 양피지 책, 좌우로 넘기기">
-          <img id="binding" src="assets/ink-volume.webp" width="1536" height="1024" draggable="false"
-               alt="남빛 천으로 묶은 책에 아무것도 쓰지 않은 양피지가 펼쳐져 있다. 책등 아래에는 빛바랜 붉은 실끈이 늘어져 있다.">
+          <img id="binding" src="assets/azure-volume.webp" width="1536" height="1024" draggable="false"
+               alt="푸른 표지 위에 빈 양피지 두 쪽이 펼쳐져 있다. 가운데 책등에서 푸른 책갈피가 내려온다.">
           <canvas id="paper" aria-hidden="true"></canvas>
           <button class="page-edge previous" aria-label="이전 책장" disabled></button>
           <button class="page-edge next" aria-label="다음 책장"></button>
@@ -114,7 +103,7 @@
         <div class="signature-row">
           <div class="printer-sign">
             <button id="signature-mode" type="button" aria-label="잉크병 · 이름 입력으로 바꾸기" aria-pressed="false">
-              <img src="assets/inkwell-mark.webp" alt="" draggable="false">
+              <img src="assets/azure-inkwell.webp" alt="" draggable="false">
             </button>
             <span id="signature-title" tabindex="-1">서명</span>
           </div>

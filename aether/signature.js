@@ -76,15 +76,15 @@
     }
     ctx.setTransform(w / width, 0, 0, h / height, 0, 0);
     ctx.clearRect(0, 0, width, height);
-    let pigment = '#30372f';
+    let pigment = '#243757';
     if (glow && lines.length) {
       const last = lines[lines.length - 1].points.at(-1);
       const radius = Math.max(1, Math.hypot(width, height) * glow * 1.3);
       const halo = ctx.createRadialGradient(last.x * width, last.y * height, 0, last.x * width, last.y * height, radius);
-      halo.addColorStop(0, '#fff3bd');
-      halo.addColorStop(.72, '#ffedb5');
-      halo.addColorStop(.88, '#b97b3d');
-      halo.addColorStop(1, '#30372f');
+      halo.addColorStop(0, '#efffff');
+      halo.addColorStop(.72, '#bceeff');
+      halo.addColorStop(.88, '#5b95cf');
+      halo.addColorStop(1, '#243757');
       pigment = halo;
     }
     ctx.strokeStyle = ctx.fillStyle = pigment;

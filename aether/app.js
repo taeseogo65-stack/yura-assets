@@ -24,10 +24,10 @@ const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 
 // Measurements on the top sheet in the 1536 × 1024 binding illustration.
 // Each sample goes outward from the sewn spine to the fore-edge.
-const art = { width:1536, height:1024, spine:768, page:689 };
+const art = { width:1536, height:1024, spine:768, page:666 };
 const profile = [
-  [0,68,900],[.04,57,895],[.10,53,894],[.25,53,892],
-  [.48,55,894],[.72,58,892],[.94,62,890],[1,74,884]
+  [0,129,864],[.015,84,890],[.04,73,892],[.10,66,892],
+  [.25,63,892],[.60,64,891],[.96,69,890],[1,82,873]
 ];
 const strips = 80;
 function sheetEdges(u) {
@@ -244,9 +244,9 @@ const visited = [];
 let currentPanel = panels[0];
 let acceptSceneInputAfter = 0;
 const gateImage = new Image();
-gateImage.src = 'assets/ink-threshold.webp';
+gateImage.src = 'assets/azure-gate.webp';
 const charterImage = new Image();
-charterImage.src = 'assets/ink-charter.webp';
+charterImage.src = 'assets/azure-scroll.webp';
 const openingReady = Promise.allSettled([gateImage.decode(), charterImage.decode()]);
 const ceremony = document.querySelector('#ceremony');
 const signatureForm = document.querySelector('#signature-form');

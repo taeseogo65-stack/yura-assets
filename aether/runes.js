@@ -80,15 +80,15 @@ const manuscript = (() => {
       g.translate(letter.x, letter.y);
       g.scale(letter.size, letter.size);
       g.transform(1, -.045, -.13, 1, 0, 0);
-      g.strokeStyle = g.fillStyle = luminous ? '#fff6cd' : (letter.rubric ? '#8d4936' : '#4c4231');
+      g.strokeStyle = g.fillStyle = luminous ? '#f1ffff' : (letter.rubric ? '#714d2c' : '#25385a');
       if (luminous) {
-        g.shadowColor = '#e39442';
+        g.shadowColor = '#58adfa';
         g.shadowBlur = layer.width / pageWidth * 3.3;
         g.lineWidth = letter.weight + 1.65;
-        g.strokeStyle = '#b77938';
+        g.strokeStyle = '#3479bd';
         g.stroke(letter.pen);
         g.shadowBlur = 0;
-        g.strokeStyle = '#ffefbd';
+        g.strokeStyle = '#edfcff';
       }
       g.lineWidth = letter.weight;
       g.stroke(letter.pen);
