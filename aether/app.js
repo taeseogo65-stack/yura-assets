@@ -1,21 +1,115 @@
-const $=id=>document.getElementById(id);
-const entry=$('entry'),paper=$('paper'),book=$('book'),canvas=$('ink'),ctx=canvas.getContext('2d');
-let timer,draw=false,marks=0,typed=false,last;
-const symbols=['ᚨ','ᛇ','ᚱ','ᛟ','ᚱ','ᛇ','ᚨ'];
-const runeRow=document.querySelector('.runes');
-for(const symbol of symbols){const span=document.createElement('span');span.textContent=symbol;runeRow.append(span)}
-function update(){const signed=typed?$('name').value.trim().length>0:marks>3;$('enter').disabled=!signed;$('hint').hidden=typed||marks>0;[...runeRow.children].forEach((s,i)=>s.classList.toggle('lit',signed||i<marks))}
-function clearInk(){draw=false;marks=0;ctx.clearRect(0,0,canvas.width,canvas.height);$('name').value='';update()}
-function reveal(){if(entry.classList.contains('opened'))return;clearTimeout(timer);entry.classList.add('opened');setTimeout(()=>{paper.hidden=false;canvas.width=900;canvas.height=210;clearInk()},matchMedia('(prefers-reduced-motion: reduce)').matches?10:650)}
-$('open').onclick=reveal;timer=setTimeout(reveal,2200);
-function point(e){const r=canvas.getBoundingClientRect();return [(e.clientX-r.left)*canvas.width/r.width,(e.clientY-r.top)*canvas.height/r.height]}
-canvas.onpointerdown=e=>{if(draw)return;draw=true;canvas.setPointerCapture(e.pointerId);last=point(e)};
-canvas.onpointermove=e=>{if(!draw||!canvas.hasPointerCapture(e.pointerId))return;const p=point(e),d=Math.hypot(p[0]-last[0],p[1]-last[1]);ctx.lineWidth=4;ctx.strokeStyle='#253546';ctx.lineCap='round';ctx.beginPath();ctx.moveTo(...last);ctx.lineTo(...p);ctx.stroke();marks+=d/5;last=p;update()};
-canvas.onlostpointercapture=()=>draw=false;
-$('clear').onclick=clearInk;$('name').oninput=update;
-$('mode').onclick=()=>{typed=!typed;canvas.hidden=typed;$('name').hidden=!typed;$('mode').textContent=typed?'손으로 서명':'글자로 서명';update();if(typed)$('name').focus()};
-const nav=document.querySelector('nav'),article=document.querySelector('article');
-function chapter(index){const [label,title,...paras]=chapters[index];article.replaceChildren();const h=document.createElement('h2');h.textContent=title;article.append(h);for(const paragraph of paras){const p=document.createElement('p');p.textContent=paragraph;article.append(p)}[...nav.children].forEach((b,i)=>b.setAttribute('aria-current',String(i===index)))}
-chapters.forEach(([label],i)=>{const b=document.createElement('button');b.textContent=label;b.onclick=()=>chapter(i);nav.append(b)});chapter(0);
-$('enter').onclick=()=>{if($('enter').disabled)return;entry.hidden=true;book.hidden=false;clearInk();chapter(0);article.focus();window.scrollTo(0,0)};
-$('back').onclick=()=>{book.hidden=true;entry.hidden=false;paper.hidden=true;entry.classList.remove('opened');window.scrollTo(0,0);$('open').focus();timer=setTimeout(reveal,2200)};
+'use strict';
+const $ = id => document.getElementById(id);
+const entry = $('entry'), paper = $('paper'), book = $('book');
+const canvas = $('ink'), ctx = canvas.getContext('2d');
+const nav = document.querySelector('nav'), article = document.querySelector('article');
+const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let revealTimer, drawing = false, marks = 0, typed = false, last, chapterIndex = 0;
+const runeRow = document.querySelector('.runes');
+for (const symbol of ['ᚨ', 'ᛇ', 'ᚱ', 'ᛟ', 'ᚱ', 'ᛇ', 'ᚨ']) {
+  const span = document.createElement('span');
+  span.textContent = symbol;
+  runeRow.append(span);
+}
+function updateSignature() {
+  const signed = typed ? $('name').value.trim().length > 0 : marks > 3;
+  $('enter').disabled = !signed;
+  $('hint').hidden = typed || marks > 0;
+  paper.classList.toggle('signed', signed);
+  const status = signed ? '서약 준비 완료' : '봉인 대기';
+  if ($('signature-status').textContent !== status) $('signature-status').textContent = status;
+  [...runeRow.children].forEach((rune, i) => rune.classList.toggle('lit', signed || i < marks));
+}
+function clearInk() {
+  drawing = false; marks = 0;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  $('name').value = '';
+  updateSignature();
+}
+function reveal() {
+  if (entry.classList.contains('opened')) return;
+  entry.classList.add('opened');
+  $('open').disabled = true;
+  revealTimer = setTimeout(() => {
+    paper.hidden = false;
+    $('cancel').hidden = false;
+    clearInk();
+    $('admission-title').focus({preventScroll:true});
+  }, reducedMotion.matches ? 0 : 1050);
+}
+$('open').addEventListener('click', reveal);
+function point(event) {
+  const rect = canvas.getBoundingClientRect();
+  return [(event.clientX - rect.left) * canvas.width / rect.width, (event.clientY - rect.top) * canvas.height / rect.height];
+}
+canvas.addEventListener('pointerdown', event => {
+  if (drawing || event.button !== 0) return;
+  drawing = true;
+  canvas.setPointerCapture(event.pointerId);
+  last = point(event);
+});
+canvas.addEventListener('pointermove', event => {
+  if (!drawing || !canvas.hasPointerCapture(event.pointerId)) return;
+  const p = point(event), distance = Math.hypot(p[0] - last[0], p[1] - last[1]);
+  ctx.lineWidth = 5; ctx.strokeStyle = '#283d4a'; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  ctx.beginPath(); ctx.moveTo(...last); ctx.lineTo(...p); ctx.stroke();
+  marks += distance / 5; last = p; updateSignature();
+});
+for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) canvas.addEventListener(event, () => { drawing = false; });
+$('clear').addEventListener('click', clearInk);
+$('name').addEventListener('input', updateSignature);
+$('mode').addEventListener('click', () => {
+  typed = !typed;
+  canvas.hidden = typed; $('name').hidden = !typed;
+  $('mode').textContent = typed ? '손으로 서명' : '글자로 서명';
+  updateSignature();
+  if (typed) $('name').focus({preventScroll:true});
+});
+function paragraphs(target, values) {
+  target.replaceChildren(...values.map(text => {
+    const p = document.createElement('p'); p.textContent = text; return p;
+  }));
+}
+function chapter(index, focus = false) {
+  chapterIndex = Math.max(0, Math.min(index, chapters.length - 1));
+  const [label, title, ...texts] = chapters[chapterIndex];
+  $('chapter-label').textContent = label;
+  $('chapter-title').textContent = title;
+  paragraphs($('left-text'), texts);
+  paragraphs($('right-text'), []);
+  [...nav.children].forEach((button, i) => button.setAttribute('aria-current', String(i === chapterIndex)));
+  $('previous').disabled = chapterIndex === 0;
+  $('next').disabled = chapterIndex === chapters.length - 1;
+  $('page-count').textContent = `${chapterIndex + 1} / ${chapters.length}`;
+  for (const page of document.querySelectorAll('.book-page')) {
+    page.scrollTop = 0;
+    page.classList.remove('page-changing');
+    requestAnimationFrame(() => page.classList.add('page-changing'));
+  }
+  if (focus) article.focus({preventScroll:true});
+}
+chapters.forEach(([label], index) => {
+  const button = document.createElement('button');
+  button.type = 'button'; button.textContent = label;
+  button.addEventListener('click', () => chapter(index, true));
+  nav.append(button);
+});
+$('previous').addEventListener('click', () => chapter(chapterIndex - 1, true));
+$('next').addEventListener('click', () => chapter(chapterIndex + 1, true));
+$('enter').addEventListener('click', () => {
+  if ($('enter').disabled) return;
+  entry.hidden = true; book.hidden = false;
+  clearInk(); chapter(0);
+  window.scrollTo({top:0,behavior:'instant'}); article.focus({preventScroll:true});
+});
+function resetEntrance() {
+  clearTimeout(revealTimer); clearInk();
+  book.hidden = true; entry.hidden = false; paper.hidden = true; $('cancel').hidden = true;
+  entry.classList.remove('opened'); $('open').disabled = false;
+  typed = false; canvas.hidden = false; $('name').hidden = true; $('mode').textContent = '글자로 서명';
+  updateSignature();
+  window.scrollTo({top:0,behavior:'instant'}); $('open').focus({preventScroll:true});
+}
+$('back').addEventListener('click', resetEntrance);
+$('cancel').addEventListener('click', resetEntrance);
+chapter(0);
