@@ -1,0 +1,55 @@
+/* The two lips travel independently over the painted sheet as it unfurls. */
+#stage::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 49% 43%,#2032365c,#0c161ae8 84%),linear-gradient(115deg,#16252985,#0f1b20c9),url("assets/ink-table.webp") 50% 45%/cover}
+#story{opacity:0;visibility:hidden}
+#stage:is([data-view="admitting"],[data-view="reading"]) #story{opacity:1;visibility:visible;transition:opacity .7s ease}
+#ceremony{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+.charter{position:relative;isolation:isolate;width:min(89vw,57dvh,445px);aspect-ratio:2/3;filter:drop-shadow(0 10px 7px #07101266) drop-shadow(0 28px 32px #070f14a8)}
+.charter-piece{position:absolute;inset:0;background:url("assets/ink-charter.webp") center/100% 100% no-repeat;pointer-events:none}
+.charter-piece.middle{clip-path:inset(7.7% 0 8.1%)}
+.charter-piece.upper{clip-path:inset(0 0 92% )}
+.charter-piece.lower{clip-path:inset(91.65% 0 0)}
+#stage[data-view="unrolling"] .charter{animation:parchment-arrives 1.7s both}
+#stage[data-view="unrolling"] .charter-piece{animation-duration:1.55s;animation-delay:.22s;animation-fill-mode:both;animation-timing-function:cubic-bezier(.52,.01,.19,1)}
+#stage[data-view="unrolling"] .upper{animation-name:parchment-upper}
+#stage[data-view="unrolling"] .lower{animation-name:parchment-lower}
+#stage[data-view="unrolling"] .middle{animation-name:parchment-spread}
+@keyframes parchment-arrives{
+  0%{opacity:0;transform:perspective(1100px) translateY(8%) rotate(-3deg) rotateX(13deg) scale(.86)}
+  24%{opacity:1}
+  82%{transform:perspective(1100px) translateY(-.7%) rotate(.3deg) rotateX(-1deg) scale(1)}
+  100%{opacity:1;transform:none}
+}
+@keyframes parchment-upper{from{transform:translateY(42.2%)}to{transform:translateY(0)}}
+@keyframes parchment-lower{from{transform:translateY(-41.8%)}to{transform:translateY(0)}}
+@keyframes parchment-spread{from{clip-path:inset(49.8% 0 49.9%)}to{clip-path:inset(7.7% 0 8.1%)}}
+#stage[data-view="admitting"] #ceremony{pointer-events:none;animation:charter-release .72s ease-in both}
+@keyframes charter-release{to{opacity:0;transform:translateY(-1.2%) scale(1.035)}}
+
+.signature-form{color-scheme:light;position:absolute;top:37%;bottom:12.5%;left:16%;right:16%;display:flex;flex-direction:column;align-items:stretch;color:#343c35;font-family:"Iowan Old Style","AppleMyungjo","Nanum Myeongjo","Noto Serif KR",Batang,serif}
+#stage[data-view="signing"] .signature-form{animation:reveal-ink .46s ease-out both}
+@keyframes reveal-ink{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
+.signature-form h2{margin:0;text-align:center;font-size:clamp(18px,3.1dvh,26px);font-weight:500;letter-spacing:.16em;text-indent:.16em}
+.signature-form h2:focus{outline:none}
+.signature-field{position:relative;flex:1;min-height:0;margin:3% 0 0;border-bottom:1px solid #82785e}
+#signature-pad,#signature-name{position:absolute;inset:0;width:100%;height:100%}
+#signature-pad{touch-action:none;cursor:crosshair}
+#signature-name{appearance:none;background:none;border:none;border-radius:0;color:#263634;font:italic clamp(18px,3.4dvh,29px)/1.2 "AppleMyungjo","Noto Serif KR",Batang,Georgia,serif;text-align:center;padding:0 5px}
+#signature-name::placeholder{color:#6d6b5b;font-size:16px;font-style:normal}
+#signature-name:focus-visible{outline:none;box-shadow:inset 0 -1px #384338}
+.signature-form button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+.pen-tools{display:flex;align-items:center;justify-content:space-between;gap:5px}
+.pen-tools button{min-height:38px;font-size:clamp(13px,1.85dvh,15px);color:#51584c}
+.pen-tools button:disabled{opacity:.5;cursor:default}
+#signature-enter{align-self:center;min-height:44px;margin:clamp(6px,2.4dvh,20px) 0 0;padding:6px 10px;border-bottom:1px solid #755246;color:#633e34;font-weight:600;font-size:clamp(16px,2.5dvh,21px);letter-spacing:.055em;transition:opacity .22s}
+#signature-enter:disabled{opacity:.42;cursor:default}
+.signature-form button:focus-visible{outline-color:#695344;outline-offset:0}
+@media(max-height:490px){
+  .charter{width:min(88vw,410px);height:95dvh;aspect-ratio:auto}
+  .signature-form{top:32%;bottom:10%;left:18%;right:18%}
+  .signature-form h2{font-size:17px}
+  .pen-tools button{min-height:32px}
+  #signature-enter{min-height:34px;margin-top:1px}
+}
+@media(prefers-reduced-motion:reduce){
+  #stage *,#stage::before{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}
+}

@@ -2,19 +2,22 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
   <meta name="theme-color" content="#17282d">
   <title>에테르 아카데미 · 바람의 서고</title>
   <style>html,body{margin:0;background:#10191c}[hidden]{display:none!important}</style>
   <link rel="icon" href="data:,">
   <link rel="preload" as="image" href="assets/ink-threshold.webp">
-  <link rel="stylesheet" href="style.css?v=gentle-gate-1">
-  <script defer src="app.js?v=gentle-gate-1"></script>
-  <script defer src="light.js?v=gentle-gate-1"></script>
+  <link rel="preload" as="image" href="assets/ink-charter.webp">
+  <link rel="stylesheet" href="style.css?v=charter-1">
+  <link rel="stylesheet" href="charter.css?v=charter-1">
+  <script defer src="signature.js?v=charter-1"></script>
+  <script defer src="app.js?v=charter-1"></script>
+  <script defer src="light.js?v=charter-1"></script>
 </head>
 <body>
 <main id="stage" data-view="dark" aria-label="에테르 아카데미 작품 표지">
-  <div id="story" tabindex="-1">
+  <div id="story" tabindex="-1" inert>
     <section class="scene city" id="city" data-current aria-label="해안 절벽의 에테르 아카데미">
       <div class="scene-art"><picture>
         <source media="(max-aspect-ratio:4/5)" srcset="assets/ink-shore-tall.webp">
@@ -52,17 +55,32 @@
       </div>
     </section>
   </div>
+  <div id="ceremony" hidden>
+    <div class="charter">
+      <div class="charter-piece middle" aria-hidden="true"></div>
+      <div class="charter-piece upper" aria-hidden="true"></div>
+      <div class="charter-piece lower" aria-hidden="true"></div>
+      <form id="signature-form" class="signature-form" aria-labelledby="signature-title" autocomplete="off" hidden>
+        <h2 id="signature-title" tabindex="-1">서명</h2>
+        <div class="signature-field">
+          <canvas id="signature-pad" aria-label="손가락이나 마우스로 이름을 쓰는 서명칸"></canvas>
+          <input id="signature-name" type="text" placeholder="이름을 적어 주세요" aria-label="서명할 이름" maxlength="40" autocomplete="off" spellcheck="false" hidden>
+        </div>
+        <div class="pen-tools">
+          <button id="signature-mode" type="button">키보드로 쓰기</button>
+          <button id="signature-clear" type="button" disabled>다시 쓰기</button>
+        </div>
+        <button id="signature-enter" type="submit" disabled>서명하고 입장</button>
+      </form>
+    </div>
+  </div>
   <div id="entry" aria-hidden="true">
     <div class="door left"><i></i></div><div class="door right"><i></i></div>
   </div>
-  <button id="skip" aria-label="입장 연출 건너뛰기"></button>
+  <button id="skip" aria-label="연출을 건너뛰고 서명하기"></button>
   <div id="black" aria-hidden="true"></div>
   <span id="announcement" class="sr-only" role="status"></span>
 </main>
-<noscript><style>
-  #entry,#black,#skip,.page-edge,#replay{display:none}
-  #story:has(.scene:target) .scene:not(:target){visibility:hidden;opacity:0;pointer-events:none}
-  #story .scene:target{visibility:visible;opacity:1;pointer-events:auto;z-index:1}
-</style></noscript>
+<noscript><style>#stage{display:none}</style><p style="color:#e6deca;padding:2rem">양피지에 서명하려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
 </body>
 </html>

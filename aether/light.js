@@ -85,7 +85,7 @@
     }
     function update() {
       const visible = scene.hasAttribute('data-current') && !document.hidden && !reduced.matches &&
-        ['opening', 'reading'].includes(stage.dataset.view);
+        stage.dataset.view === 'reading';
       if (!visible) {
         clear();
         started = null;
@@ -107,7 +107,6 @@
       started = null;
       clear();
     });
-    stage.addEventListener('threshold-open', update);
     stage.addEventListener('reading-ready', update);
     document.addEventListener('visibilitychange', update);
     reduced.addEventListener('change', update);

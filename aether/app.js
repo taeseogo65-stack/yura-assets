@@ -243,7 +243,15 @@ let currentPanel = panels[0];
 let acceptSceneInputAfter = 0;
 const gateImage = new Image();
 gateImage.src = 'assets/ink-threshold.webp';
-const openingReady = Promise.allSettled([gateImage.decode(), document.querySelector('#skyline').decode()]);
+const charterImage = new Image();
+charterImage.src = 'assets/ink-charter.webp';
+const openingReady = Promise.allSettled([gateImage.decode(), charterImage.decode()]);
+const ceremony = document.querySelector('#ceremony');
+const signatureForm = document.querySelector('#signature-form');
+
+function waitForMotion(element) {
+  return Promise.allSettled(element.getAnimations({subtree:true}).map(animation => animation.finished));
+}
 
 function setScene(panel) {
   currentPanel = panel;
@@ -280,19 +288,42 @@ for (const link of story.querySelectorAll('.scene-link')) {
   });
 }
 
-function finishEntrance(restoreFocus = false, skipped = false) {
+// Skipping motion can reveal the writing surface; only a completed signature admits the reader.
+function showSignature(focus = false) {
+  if (!['dark','gate','opening','unrolling'].includes(stage.dataset.view)) return;
   chapter++;
+  stage.dataset.view = 'signing';
+  ceremony.hidden = false;
+  signatureForm.hidden = false;
+  signatureForm.inert = false;
+  if (focus) document.querySelector('#signature-title').focus({preventScroll:true});
+}
+
+async function admit() {
+  if (stage.dataset.view !== 'signing') return;
+  const run = ++chapter;
+  const keyboard = document.activeElement?.matches(':focus-visible');
+  signatureForm.inert = true;
+  stage.dataset.view = 'admitting';
+  await waitForMotion(ceremony);
+  if (chapter !== run) return;
+  ceremony.hidden = true;
+  signatureForm.hidden = true;
   stage.dataset.view = 'reading';
   story.inert = false;
-  acceptSceneInputAfter = skipped ? performance.now() + 350 : 0;
+  acceptSceneInputAfter = performance.now() + 300;
   stage.dispatchEvent(new Event('reading-ready'));
-  if (restoreFocus) focusSceneControl();
+  if (keyboard) focusSceneControl();
 }
+stage.addEventListener('charter-signed', admit);
 
 async function enter() {
   const run = ++chapter;
   const keyboardReplay = document.activeElement === replay && replay.matches(':focus-visible');
   stage.dataset.view = 'dark';
+  ceremony.hidden = true;
+  signatureForm.hidden = true;
+  signatureForm.inert = true;
   story.inert = true;
   setScene(panels[0]);
   stage.dispatchEvent(new Event('entrance-reset'));
@@ -309,26 +340,28 @@ async function enter() {
   await Promise.all([delay(motion.matches ? 0 : 480), Promise.race([openingReady,delay(3300)])]);
   if (run !== chapter) return;
   if (motion.matches) {
-    finishEntrance(keyboardReplay);
+    showSignature(keyboardReplay);
     return;
   }
   stage.dataset.view = 'gate';
   await delay(1500);
   if (run !== chapter) return;
   stage.dataset.view = 'opening';
-  stage.dispatchEvent(new Event('threshold-open'));
-  const swings = document.querySelector('#entry').getAnimations({subtree:true});
-  await Promise.allSettled(swings.map(swing => swing.finished));
-  if (run === chapter) finishEntrance(keyboardReplay || document.activeElement === skip);
+  await waitForMotion(document.querySelector('#entry'));
+  if (run !== chapter) return;
+  stage.dataset.view = 'unrolling';
+  ceremony.hidden = false;
+  await waitForMotion(ceremony);
+  if (run === chapter) showSignature(keyboardReplay || document.activeElement === skip);
 }
 
 replay.addEventListener('click', event => {
   if (event.detail < 2 && performance.now() >= acceptSceneInputAfter) enter();
 });
-skip.addEventListener('click', event => finishEntrance(event.detail === 0, true));
+skip.addEventListener('click', event => showSignature(event.detail === 0));
 document.addEventListener('keydown', event => {
   if (stage.dataset.view !== 'reading') {
-    if (event.key === 'Escape') finishEntrance(true, true);
+    if (event.key === 'Escape') showSignature(true);
     return;
   }
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return;
@@ -342,7 +375,7 @@ document.addEventListener('keydown', event => {
   }
 });
 motion.addEventListener('change', () => {
-  if (motion.matches && stage.dataset.view !== 'reading') finishEntrance(document.activeElement === skip);
+  if (motion.matches) showSignature(document.activeElement === skip);
 });
 new ResizeObserver(resize).observe(book);
 binding.addEventListener('load',resize);
