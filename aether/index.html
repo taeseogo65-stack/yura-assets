@@ -16,13 +16,15 @@
   <link rel="preload" as="image" href="assets/lily-gate.webp" media="(aspect-ratio > 4/5)" fetchpriority="high">
   <link rel="preload" as="font" type="font/woff" href="assets/folio.woff?v=gate-2" crossorigin>
   <link rel="preload" as="image" href="assets/azure-scroll.webp">
-  <link rel="stylesheet" href="style.css?v=gate-2">
-  <link rel="stylesheet" href="charter.css?v=gate-2">
-  <script defer src="runes.js?v=gate-2"></script>
-  <script defer src="audio.js?v=gate-2"></script>
-  <script defer src="signature.js?v=gate-2"></script>
-  <script defer src="app.js?v=gate-2"></script>
-  <script defer src="light.js?v=gate-2"></script>
+  <link rel="stylesheet" href="style.css?v=folios-1">
+  <link rel="stylesheet" href="charter.css?v=folios-1">
+  <link rel="stylesheet" href="folios.css?v=folios-1">
+  <script defer src="runes.js?v=folios-1"></script>
+  <script defer src="audio.js?v=folios-1"></script>
+  <script defer src="signature.js?v=folios-1"></script>
+  <script defer src="app.js?v=folios-1"></script>
+  <script defer src="light.js?v=folios-1"></script>
+  <script defer src="folios.js?v=folios-1"></script>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -75,8 +77,37 @@
         </a>
       </div>
     </section>
-    <section class="scene empty-leaf" id="characters" aria-label="캐릭터 소개"></section>
-    <section class="scene empty-leaf" id="cloister" aria-label="세계관"></section>
+    <section class="scene guide" id="characters" aria-label="캐릭터 소개"></section>
+    <section class="scene guide" id="cloister" aria-label="세계관"></section>
+    <template id="guide-layout">
+      <header class="guide-top"></header>
+      <div class="guide-spread">
+        <div class="illustration">
+          <button type="button" class="enlarge" aria-label="삽화 크게 보기" aria-haspopup="dialog">
+            <img class="plate" alt="" draggable="false">
+            <span class="expand-symbol">
+              <svg viewBox="0 0 24 24" width="19" height="19" stroke="currentColor" fill="none" stroke-width="1.65" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
+            </span>
+          </button>
+        </div>
+        <div class="guide-paper">
+          <div class="guide-text" aria-live="polite" aria-atomic="true">
+            <div class="cartouche"><span class="chapter"></span><i></i><span class="leaf-index" aria-hidden="true"></span></div>
+            <h2 tabindex="-1"></h2>
+            <p class="bio"></p>
+            <div class="extract"><p></p><p></p></div>
+          </div>
+          <nav class="cuts" aria-label="장면 선택"></nav>
+        </div>
+      </div>
+    </template>
+    <dialog id="artwork" aria-label="삽화 크게 보기">
+      <img alt="" draggable="false">
+      <button type="button" aria-label="확대 보기 닫기" class="quit" autofocus><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19"/></svg></button>
+      <button type="button" aria-label="이전 삽화" class="past"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button type="button" aria-label="다음 삽화" class="future"><svg viewBox="0 0 24 24" width="22" height="22" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      <div class="art-caption" aria-live="polite"></div>
+    </dialog>
     <nav class="home-places" aria-label="아카데미 둘러보기">
       <a class="scene-link" href="#characters" draggable="false">캐릭터 소개</a>
       <i aria-hidden="true"></i>
