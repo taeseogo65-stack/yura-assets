@@ -31,7 +31,6 @@
     const state = muted ? 'muted' : on ? 'playing' : 'locked';
     if (stage.dataset.sound !== state) {
       stage.dataset.sound = state;
-      if (state !== 'locked') stage.dispatchEvent(new Event('gate-audio-ready'));
     }
   }
   async function decode(path) {
@@ -129,6 +128,7 @@
         if (previousView !== 'unrolling') setCue('scroll');
         break;
       case 'illuminating': setCue('rune'); break;
+      case 'prologue':
       case 'dark': setCue(null); break;
     }
     previousView = view;

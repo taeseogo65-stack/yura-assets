@@ -20,9 +20,6 @@ const marks = document.querySelector('#page-marks');
 const navigation = document.querySelector('.home-places');
 const links = Array.from(navigation.querySelectorAll('a'));
 let chapter = 0;
-let gateRequested = false;
-let releaseGate = null;
-let pressStartedAtGate = false;
 let turn = null;
 let pointer = null;
 let animation = 0;
@@ -369,6 +366,7 @@ const visited = [];
 let currentPanel = panels[0];
 let acceptSceneInputAfter = 0;
 const gateImage = new Image();
+gateImage.fetchPriority = 'low';
 gateImage.src = matchMedia('(max-aspect-ratio:4/5)').matches ? 'assets/lily-gate-tall.webp' : 'assets/lily-gate.webp';
 const charterImage = new Image();
 charterImage.src = 'assets/azure-scroll.webp';
@@ -407,7 +405,7 @@ function setScene(panel) {
 function focusSceneControl() {
   const target = currentPanel === archive
     ? (writingOn ? writing : next.disabled ? previous : next)
-    : (currentPanel.querySelector('h1') || navigation.querySelector('[aria-current]') || backButton);
+    : (currentPanel.querySelector('h2') || navigation.querySelector('[aria-current]') || backButton);
   target.focus({preventScroll:true});
 }
 
@@ -426,7 +424,7 @@ function navigate(panel, keyboard, returning = false) {
 function goBack(keyboard) {
   if (stage.dataset.view !== 'reading') return;
   if (visited.length) navigate(visited.at(-1), keyboard, true);
-  else enter(true, keyboard);
+  else prologue(0, keyboard);
 }
 backButton.addEventListener('click', event => {
   if (event.detail < 2) goBack(event.detail === 0);
@@ -444,19 +442,10 @@ for (const link of links) {
   });
 }
 
-function finishGateWait() {
-  if (releaseGate) {
-    releaseGate();
-    releaseGate = null;
-  }
-}
-stage.addEventListener('gate-audio-ready', finishGateWait);
-
 // Skipping motion can reveal the writing surface; only a completed signature admits the reader.
 function showSignature(focus = false) {
   if (!['dark','gate','opening','unrolling'].includes(stage.dataset.view)) return;
   chapter++;
-  finishGateWait();
   stage.dataset.view = 'signing';
   ceremony.hidden = false;
   signatureForm.hidden = false;
@@ -488,86 +477,125 @@ async function admit(event) {
 }
 stage.addEventListener('charter-signed', admit);
 
-async function enter(returnToCharter = false, keyboard = false) {
-  const run = ++chapter;
-  finishGateWait();
-  gateRequested = false;
-  pressStartedAtGate = false;
-  skip.setAttribute('aria-label', '대문 열기');
-  const keyboardReplay = document.activeElement === replay && replay.matches(':focus-visible');
-  stage.dataset.view = 'dark';
-  ceremony.hidden = true;
-  signatureForm.hidden = true;
-  signatureForm.inert = true;
-  story.inert = true;
-  backButton.hidden = true;
-  visited.length = 0;
+// Art, dialogue and thumbnail selection are one position in the prologue.
+const fullArt = document.querySelector('#full-art');
+const stills = [...document.querySelectorAll('#stills button')];
+const plates = [...fullArt.querySelectorAll('img')];
+const passages = [...document.querySelectorAll('#passages article')];
+const forwardCut = document.querySelector('#continue');
+const prevCut = document.querySelector('#prev-cut');
+const viewer = document.querySelector('#viewer');
+const actions = ['소환식 보러 가기','레인의 차례','레인의 손을 잡는다'];
+let cut = 0;
+let swipe = null;
+let lastSwipe = -Infinity;
+
+function changeCut(index,keyboard=false) {
+  if (stage.dataset.view!=='prologue'||index<0||index>=plates.length) return;
+  cut = index;
+  plates.forEach((plate,i) => {
+    plate.toggleAttribute('data-visible', i===cut);
+    plate.setAttribute('aria-hidden', String(i!==cut));
+    passages[i].hidden = i!==cut;
+    if (i===cut) stills[i].setAttribute('aria-current','step');
+    else stills[i].removeAttribute('aria-current');
+  });
+  prevCut.hidden = !cut;
+  forwardCut.querySelector('span').textContent = actions[cut];
+  fullArt.setAttribute('aria-label',plates[cut].alt+' 삽화 크게 보기');
+  if (viewer.open) showPlate();
+  document.querySelector('#reader').scrollTop = 0;
+  if (keyboard && !viewer.open) passages[cut].querySelector('h1,h2').focus({preventScroll:true});
+}
+function showPlate() {
+  const img = viewer.querySelector('img');
+  img.src = plates[cut].src;
+  img.alt = plates[cut].alt;
+  if (!viewer.open) viewer.showModal();
+}
+stills.forEach((button,i)=>button.addEventListener('click',()=>changeCut(i)));
+fullArt.addEventListener('click',e=>{
+  if (!e.detail || performance.now()-lastSwipe>350) showPlate();
+});
+viewer.addEventListener('click',e=>{
+  if (!e.detail || performance.now()-lastSwipe>350) viewer.close();
+});
+for (const surface of [fullArt,viewer]) {
+  surface.addEventListener('pointerdown',e=>{
+    if (!e.isPrimary || e.button!==0 || e.target.closest('#viewer button')) return;
+    swipe = {id:e.pointerId,x:e.clientX,y:e.clientY};
+    surface.setPointerCapture(e.pointerId);
+  });
+  surface.addEventListener('pointercancel',()=>{swipe=null});
+  surface.addEventListener('pointerup',e=>{
+    if (swipe?.id!==e.pointerId) return;
+    const dx=e.clientX-swipe.x, dy=e.clientY-swipe.y;
+    swipe=null;
+    if (Math.abs(dx)<36 || Math.abs(dx)<Math.abs(dy)*1.4) return;
+    lastSwipe=performance.now();
+    changeCut(cut-Math.sign(dx));
+  });
+}
+prevCut.addEventListener('click',e=>changeCut(cut-1,e.detail===0));
+forwardCut.addEventListener('click',e=>{
+  if (e.detail>1 || stage.dataset.view!=='prologue') return;
+  if (cut===plates.length-1) enter(e.detail===0);
+  else changeCut(cut+1,e.detail===0);
+});
+function prologue(index,keyboard) {
+  ++chapter;
+  story.inert=true;
+  backButton.hidden=true;
+  ceremony.hidden=true;
+  signatureForm.hidden=true;
+  signatureForm.inert=true;
+  stage.dataset.view='prologue';
+  visited.length=0;
   setScene(panels[0]);
   stage.dispatchEvent(new Event('entrance-reset'));
-  if (keyboardReplay) skip.focus({preventScroll:true});
-  cancelAnimationFrame(animation);
-  animation = 0;
-  turn = null;
-  pointer = null;
-  spread = destination = 0;
-  ignoreClickUntil = 0;
-  announcement.textContent = '';
+  announcement.textContent='';
+  spread=destination=0;
+  ignoreClickUntil=0;
   controls();
   paint();
-  if (returnToCharter) {
-    showSignature(keyboard);
-    return;
-  }
-  await Promise.all([delay(motion.matches ? 0 : 480), Promise.race([openingReady,delay(3300)])]);
-  if (run !== chapter) return;
-  if (motion.matches) {
-    showSignature(keyboardReplay);
-    return;
-  }
-  stage.dataset.view = 'gate';
-  await delay(gateRequested ? 1150 : 2200);
-  if (run !== chapter) return;
-  if (stage.dataset.sound === 'locked' && !gateRequested) {
-    await new Promise(resolve => { releaseGate = resolve; });
-    if (run !== chapter) return;
-  }
-  skip.setAttribute('aria-label', '연출을 건너뛰고 서명하기');
-  stage.dataset.view = 'opening';
+  changeCut(index,keyboard);
+}
+document.querySelector('#return-prologue').addEventListener('click',e=>prologue(2,e.detail===0));
+replay.addEventListener('click', e=>{
+  if (e.detail<2 && performance.now()>=acceptSceneInputAfter) prologue(0,e.detail===0);
+});
+async function enter(keyboard=false) {
+  const run=++chapter;
+  stage.dataset.view='gate';
+  if (keyboard) skip.focus({preventScroll:true});
+  if (motion.matches) {showSignature(keyboard);return;}
+  await Promise.all([delay(850),Promise.race([openingReady,delay(3000)])]);
+  if (run!==chapter) return;
+  stage.dataset.view='opening';
   await waitForMotion(document.querySelector('#entry'));
-  if (run !== chapter) return;
-  stage.dataset.view = 'unrolling';
-  ceremony.hidden = false;
+  if (run!==chapter) return;
+  stage.dataset.view='unrolling';
+  ceremony.hidden=false;
   await waitForMotion(ceremony);
-  if (run === chapter) showSignature(keyboardReplay || document.activeElement === skip);
+  if (run===chapter) showSignature(keyboard || document.activeElement===skip);
 }
-
-replay.addEventListener('click', event => {
-  if (event.detail < 2 && performance.now() >= acceptSceneInputAfter) enter();
-});
-function atGate() {
-  return stage.dataset.view === 'gate' || stage.dataset.view === 'dark';
-}
-// Resuming sound on pointerdown can start the animation before the matching click.
-skip.addEventListener('pointerdown', () => { pressStartedAtGate = atGate(); });
-skip.addEventListener('pointercancel', () => { pressStartedAtGate = false; });
-skip.addEventListener('keydown', event => {
-  if (!event.repeat && (event.key === 'Enter' || event.key === ' ')) pressStartedAtGate = atGate();
-});
-skip.addEventListener('click', event => {
-  if (pressStartedAtGate || atGate()) {
-    pressStartedAtGate = false;
-    gateRequested = true;
-    finishGateWait();
-    return;
-  }
-  showSignature(event.detail === 0);
-});
+skip.addEventListener('click',e=>showSignature(e.detail===0));
 document.addEventListener('keydown', event => {
-  if (stage.dataset.view !== 'reading') {
-    if (event.key === 'Escape') showSignature(true);
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return;
+  if (stage.dataset.view==='prologue') {
+    if (event.key==='ArrowRight' || event.key==='ArrowLeft') {
+      event.preventDefault();
+      changeCut(cut+(event.key==='ArrowRight'?1:-1),true);
+    } else if (event.key==='Escape' && !viewer.open && cut) changeCut(cut-1,true);
     return;
   }
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return;
+  if (stage.dataset.view!=='reading') {
+    if (event.key==='Escape') {
+      if (stage.dataset.view==='signing') prologue(2,true);
+      else showSignature(true);
+    }
+    return;
+  }
   if (event.key === 'Escape') {
     event.preventDefault();
     if (writingOn) {setWriting(false);writing.focus({preventScroll:true});return;}
@@ -590,4 +618,4 @@ motion.addEventListener('change', () => {
 });
 new ResizeObserver(resize).observe(book);
 binding.addEventListener('load',resize);
-enter();
+prologue(0,false);

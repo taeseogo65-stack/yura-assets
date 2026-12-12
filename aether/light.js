@@ -205,7 +205,7 @@
     cancelAnimationFrame(nextFrame);
     dust.clearRect(0,0,width,height);
     flight.clearRect(0,0,width,height);
-    if(!document.hidden&&!reduced.matches&&view!=='dark'&&(view!=='reading'||city.hasAttribute('data-current')))
+    if(!document.hidden&&!reduced.matches&&view!=='dark'&&view!=='prologue'&&(view!=='reading'||city.hasAttribute('data-current')))
       nextFrame=requestAnimationFrame(draw);
   }
   new MutationObserver(update).observe(stage,{attributes:true,attributeFilter:['data-view']});
