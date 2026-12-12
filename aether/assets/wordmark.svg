@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 730 128">
+  <defs>
+    <linearGradient id="gold" x2="0%" y2="100%">
+      <stop stop-color="#f3bf6b"/><stop offset=".1" stop-color="#fff6d7"/>
+      <stop offset=".38" stop-color="#fffef2"/><stop offset=".57" stop-color="#ffe6ac"/>
+      <stop offset=".81" stop-color="#ffeec7"/><stop offset="1" stop-color="#ebb865"/>
+    </linearGradient>
+    <linearGradient id="edge" x2="0%" y2="100%">
+      <stop stop-color="#fffce9"/><stop offset=".46" stop-color="#f9dfa6"/>
+      <stop offset=".62" stop-color="#c99053"/><stop offset=".92" stop-color="#fff5cf"/>
+    </linearGradient>
+    <!-- Pen-cut terminals and two alternating counters for the academy title. -->
+    <path id="ieung" fill-rule="evenodd" d="M29 18C45 18 55 30 54 47S42 77 26 77 0 64 1 47 12 18 29 18ZM30 23C19 23 13 34 13 49 13 63 18 72 26 72 36 72 42 61 42 46S37 23 30 23Z"/>
+    <path id="e" d="M47 10Q57 8 69 13L67 21V71Q67 86 57 94L57 49 42 50 40 44 57 43V22Q57 15 47 10ZM69 2Q79 0 91 5L89 14 89 84Q89 99 78 109L78 15Q78 8 69 2Z"/>
+    <path id="a" d="M51 3Q61 0 74 6L72 17 72 45 81 45 88 41 98 48 96 50 72 51V80Q72 97 60 109L60 16Q60 8 51 3Z"/>
+    <g id="title" transform="translate(6 6)">
+      <use xlink:href="#ieung" transform="translate(0 3) scale(.92 .95)"/><use xlink:href="#e"/>
+      <g transform="translate(100 1)">
+        <path d="M-2 17Q8 20 16 19L35 18 42 14 50 21 48 23 15 25 15 43 31 42 37 38 45 45 43 47 15 49 15 66Q33 66 52 60L50 64Q34 72 8 75L1 69Q4 66 4 60V27Q4 21-2 17Z"/>
+        <use xlink:href="#e" transform="translate(2)"/>
+      </g>
+      <g transform="translate(203 1)">
+        <path d="M8 12Q16 15 27 15L68 14 75 10 86 17 82 22 79 38 83 42 80 44 29 45 29 59 68 58 76 54 85 61 83 63 24 66 16 61Q18 58 18 52V47L12 38 28 40 67 39 69 20 22 22 16 24ZM-2 82Q8 85 24 84L77 82 87 77 101 86 98 89Q60 87 17 91L8 93Z"/>
+      </g>
+      <g transform="translate(327 0)">
+        <use xlink:href="#ieung"/><use xlink:href="#a"/>
+      </g>
+      <g transform="translate(434 1)">
+        <path d="M0 17Q10 20 16 19L36 17 42 13 53 21 50 27C46 58 28 78-2 89L0 85Q26 69 34 47L11 51 6 53 -1 43Q6 45 13 44L36 41 38 24 15 27 8 29Z"/>
+        <use xlink:href="#a"/>
+      </g>
+      <g transform="translate(542 2)">
+        <path d="M-2 17Q4 20 16 20L34 19 40 15 49 22 47 24 15 26 15 67Q32 67 53 60L51 64Q34 73 9 76L1 70Q4 67 4 61V27Q4 22-2 17Z"/>
+        <use xlink:href="#e" transform="translate(2)"/>
+      </g>
+      <g transform="translate(646 0)">
+        <path fill-rule="evenodd" d="M-3 17Q7 17 15 20L39 18 46 14 56 21 53 28 52 65 55 72 14 73 10 79 3 73 3 28Q3 21-3 17ZM14 26L14 67 41 66 41 24Z"/>
+        <path d="M53 3Q64 1 77 6L75 16 75 81Q75 99 63 111L63 16Q63 8 53 3Z"/>
+      </g>
+    </g>
+  </defs>
+  <g stroke-linejoin="round">
+    <use xlink:href="#title" y="2.6" fill="#392134" stroke="#06132f" stroke-width="4.8"/>
+    <use xlink:href="#title" y="1.8" fill="#ac7033" stroke="#935426" stroke-width="1.5"/>
+    <use xlink:href="#title" fill="url(#gold)" stroke="url(#edge)" stroke-width="1.05"/>
+  </g>
+</svg>

@@ -142,6 +142,25 @@
     }
   });
 
+  // Inharmonic partials give the tiny tower bell a long, bronze tail.
+  let lastBell = -Infinity;
+  stage.addEventListener('chime', () => {
+    if (!available() || context.currentTime-lastBell<1.1) return;
+    lastBell = context.currentTime;
+    for (const [ratio,vol,decay] of [[.5,.038,4.8],[1,.089,4.4],[1.19,.026,3.35],[1.5,.013,2.8],[2.01,.035,2.45],[2.72,.012,1.64],[3.94,.009,1.16],[5.24,.008,.48]]) {
+      const note = context.createOscillator(), envelope = context.createGain();
+      note.frequency.value=ratio*392;
+      envelope.gain.setValueAtTime(.0001,lastBell);
+      envelope.gain.exponentialRampToValueAtTime(vol,lastBell+.012);
+      envelope.gain.exponentialRampToValueAtTime(.0001,lastBell+decay);
+      note.connect(envelope).connect(output);
+      voices.add(note);
+      note.onended=()=>{voices.delete(note);note.disconnect();envelope.disconnect()};
+      note.start(lastBell);
+      note.stop(lastBell+decay+.05);
+    }
+  });
+
   function gesture(event) {
     if (event.target.closest?.('#sound-toggle') || muted || document.hidden) return;
     if (!available() || !effectsLoad || !musicLoad) wake();

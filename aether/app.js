@@ -8,11 +8,17 @@ const previous = document.querySelector('.previous');
 const next = document.querySelector('.next');
 const replay = document.querySelector('#replay');
 const skip = document.querySelector('#skip');
-const status = document.querySelector('#announcement');
+const announcement = document.querySelector('#announcement');
 const motion = matchMedia('(prefers-reduced-motion: reduce)');
 const drawing = paper.getContext('2d');
 const spreads = 4;
 let spread = 0;
+let destination = 0;
+const writing = document.querySelector('#write');
+const undo = document.querySelector('#erase');
+const marks = document.querySelector('#page-marks');
+const navigation = document.querySelector('.home-places');
+const links = Array.from(navigation.querySelectorAll('a'));
 let chapter = 0;
 let gateRequested = false;
 let releaseGate = null;
@@ -42,17 +48,84 @@ function sheetEdges(u) {
 }
 const edges = Array.from({length:strips+1}, (_, i) => sheetEdges(i/strips));
 
-// Successive vellum sheets vary subtly in tone. Their writing areas remain blank.
+// Ink lives only in this tab. Store points in page coordinates, with the spine
+// at zero, so the same drawing follows both faces of a bent leaf on resize.
+const pages = Array.from({length:spreads},()=>[]);
+let writingOn=false;
+function onPaper(event) {
+  const box=book.getBoundingClientRect();
+  const x=(event.clientX-box.left)*art.width/box.width-art.spine;
+  const y=(event.clientY-box.top)*art.height/box.height;
+  if (Math.abs(x)>art.page-7 || Math.abs(x)<9) return;
+  const edge=sheetEdges(Math.abs(x)/art.page);
+  if(y<edge.top+7 || y>edge.bottom-7) return;
+  return {x:Math.abs(x),y,side:Math.sign(x)};
+}
+const filigree = new Path2D('M-125 0H-24Q-4 -2 0 -26V-124 M-76 -6H-37Q-13 -6 -6 -34V-76 M-16 -16Q-22 -53 -49 -40Q-58 -34 -49 -28Q-41 -23 -36 -33 M-16 -16Q-53 -22 -40 -49Q-34 -58 -28 -49Q-23 -41 -33 -36 M-5 -5L-52 -52 M-53 -53Q-62 -54 -65 -65Q-54 -62 -53 -53Z');
+const gleam = new Path2D('M0 -13Q2 -2 11 0Q2 2 0 13Q-2 2 -11 0Q-2 -2 0 -13Z');
+function decorate(ctx,index,side) {
+  ctx.save();
+  ctx.strokeStyle='#99703c9e';ctx.fillStyle='#a17744ad';ctx.lineWidth=1.7;
+  for(const end of [-1,1]) {
+    ctx.save();ctx.translate(art.page-34, end>0?854:101);ctx.scale(1,end);
+    ctx.stroke(filigree);ctx.translate(-84,0);ctx.scale(.6,.6);ctx.fill(gleam);
+    ctx.restore();
+  }
+  ctx.save();ctx.translate(332,839);
+  for(let i=0;i<=index;i++){
+    ctx.save();ctx.translate((i-index/2)*23,0);ctx.scale(.69,.69);ctx.fill(gleam);ctx.restore();
+  }
+  ctx.restore();
+  ctx.lineWidth=4.8;ctx.strokeStyle='#162b54';ctx.lineCap=ctx.lineJoin='round';
+  ctx.beginPath();
+  for(const line of pages[index]){
+    if(line.side!==side)continue;
+    line.points.forEach(({x,y,lift},i)=>{
+      if(!i||lift)ctx.moveTo(x,y);
+      ctx.lineTo(x,y);
+    });
+  }
+  ctx.stroke();ctx.restore();
+}
+function setWriting(value) {
+  if(pointer)return;
+  writingOn=value;
+  book.classList.toggle('writing',value);
+  writing.setAttribute('aria-pressed',String(value));
+  writing.querySelector('span').textContent=value?'쓰기 완료':'깃펜';
+  book.setAttribute('aria-label',value?'깃펜으로 종이에 쓰기':'빈 양피지 책, 좌우로 넘기기');
+}
+writing.addEventListener('click',()=>setWriting(!writingOn));
+undo.addEventListener('click',()=>{
+  if (pointer||turn||!writingOn)return;
+  pages[spread].pop();
+  undo.disabled=!pages[spread].length;
+  paint();
+});
+for(let i=0;i<spreads;i++){
+  const mark=document.createElement('button');
+  mark.type='button';
+  mark.title=(i+1)+'번째 펼침면';
+  mark.setAttribute('aria-label',mark.title);
+  mark.addEventListener('click',()=>jump(i));
+  marks.append(mark);
+}
+
 const vellum = ['transparent','rgba(210,160,94,.055)','rgba(252,245,221,.15)','rgba(206,152,109,.074)'];
 function tintPage(side,index) {
-  if(index===0) return;
+
   drawing.save();
   drawing.beginPath();
   edges.forEach((edge,i)=>drawing.lineTo(art.spine+side*art.page*i/strips,edge.top));
   for(let i=strips;i>=0;i--) drawing.lineTo(art.spine+side*art.page*i/strips,edges[i].bottom);
   drawing.closePath();
   drawing.fillStyle=vellum[index];
-  drawing.fill();drawing.restore();
+  drawing.fill();
+  drawing.clip();
+  drawing.translate(art.spine,0);
+  drawing.scale(side,1);
+  decorate(drawing,index,side);
+  drawing.restore();
 }
 function texture(side,index) {
   const canvas = document.createElement('canvas');
@@ -64,6 +137,8 @@ function texture(side,index) {
   ctx.drawImage(binding,x,0,art.page,art.height,0,0,art.page,art.height);
   ctx.fillStyle=vellum[index];
   ctx.fillRect(0,0,art.page,art.height);
+  ctx.setTransform(1,0,0,1,0,0);
+  decorate(ctx,index,side);
   return canvas;
 }
 function createTurn(direction) {
@@ -168,8 +243,13 @@ function controls(announce=false) {
   previous.disabled = spread === 0;
   next.disabled = spread === spreads-1;
   book.dataset.spread = spread+1;
+  for (const [i,mark] of [...marks.children].entries()) {
+    if (spread === i) mark.setAttribute('aria-current','page');
+    else mark.removeAttribute('aria-current');
+  }
+  undo.disabled = !pages[spread].length;
   if (announce) {
-    status.textContent = (spread+1)+'번째 펼침면, 모두 '+spreads+'개';
+    announcement.textContent = (spread+1)+'번째 펼침면, 모두 '+spreads+'개';
     if (hadFocus === next && next.disabled) previous.focus({preventScroll:true});
     if (hadFocus === previous && previous.disabled) next.focus({preventScroll:true});
   }
@@ -178,7 +258,7 @@ function settle(commit) {
   if (!turn) return;
   if (commit) stage.dispatchEvent(new Event('leaf-turned'));
   const start = turn.progress, end = commit ? 1 : 0;
-  const duration = motion.matches ? 0 : 140+Math.abs(end-start)*640;
+  const duration = motion.matches ? 0 : Math.abs(destination-spread)>1 ? 350 : 145+Math.abs(end-start)*640;
   const began = performance.now();
   function frame(now) {
     const time = duration ? clamp((now-began)/duration,0,1) : 1;
@@ -193,16 +273,27 @@ function settle(commit) {
       animation = 0;
       paint();
       controls(commit);
+      if (commit && destination!==spread) travel();
     }
   }
   frame(began);
 }
 function flip(direction) {
-  if (stage.dataset.view!=='reading' || currentPanel!==archive || performance.now()<acceptSceneInputAfter || pointer || turn ||
+  if (!turn && !pointer && performance.now() >= acceptSceneInputAfter) jump(spread+direction);
+}
+function jump(index) {
+  if (index<0 || index>=spreads || pointer || turn || currentPanel!==archive || stage.dataset.view!=='reading') return;
+  destination = index;
+  travel();
+}
+function travel() {
+  const direction = Math.sign(destination-spread);
+  if (!direction) return;
+  if (stage.dataset.view!=='reading' || currentPanel!==archive || pointer || turn ||
       spread+direction < 0 || spread+direction >= spreads) return;
   if (motion.matches || !drawing || !binding.naturalWidth) {
     stage.dispatchEvent(new Event('leaf-turned'));
-    spread += direction;
+    spread = destination;
     controls(true);
     paint();
   } else if (createTurn(direction)) settle(true);
@@ -210,10 +301,32 @@ function flip(direction) {
 
 book.addEventListener('pointerdown',event => {
   if (event.target===replay || stage.dataset.view!=='reading' || performance.now()<acceptSceneInputAfter || turn || pointer || !event.isPrimary || event.button!==0) return;
+  if (writingOn) {
+    const p = onPaper(event);
+    if (!p || !drawing || !binding.naturalWidth) return;
+    pointer = {id:event.pointerId,inking:true,side:p.side};
+    book.setPointerCapture(event.pointerId);
+    pages[spread].push({side:p.side,points:[p]});
+    undo.disabled = false;
+    paint();
+    return;
+  }
   pointer = {id:event.pointerId,x:event.clientX,y:event.clientY,drag:false};
 });
 book.addEventListener('pointermove', event => {
   if (!pointer || pointer.id !== event.pointerId) return;
+  if (pointer.inking) {
+    const p=onPaper(event), line=pages[spread].at(-1);
+    if (!p || p.side!==pointer.side) { pointer.outside=true; return; }
+    const last=line.points.at(-1);
+    if (Math.hypot(p.x-last.x,p.y-last.y)<1.2) return;
+    p.lift=pointer.outside;
+    pointer.outside=false;
+    line.points.push(p);
+    stage.dispatchEvent(new Event('quill-moved'));
+    paint();
+    return;
+  }
   const dx = event.clientX-pointer.x, dy = event.clientY-pointer.y;
   if (!pointer.drag) {
     if (Math.abs(dy)>9 && Math.abs(dy)>Math.abs(dx)) { pointer=null; return; }
@@ -228,11 +341,18 @@ book.addEventListener('pointermove', event => {
 });
 function release(event,cancel=false) {
   if (!pointer || event.pointerId!==pointer.id) return;
+  if (pointer.inking && cancel) {
+    pages[spread].pop();
+    undo.disabled=!pages[spread].length;
+    paint();
+  }
   const dragged = pointer.drag;
   pointer = null;
   if (dragged && turn) {
     ignoreClickUntil = performance.now()+400;
-    settle(!cancel && turn.progress>.12);
+    const commit = !cancel && turn.progress>.12;
+    destination=spread+(commit ? turn.direction : 0);
+    settle(commit);
   }
 }
 window.addEventListener('pointerup',event => release(event));
@@ -249,7 +369,7 @@ const visited = [];
 let currentPanel = panels[0];
 let acceptSceneInputAfter = 0;
 const gateImage = new Image();
-gateImage.src = 'assets/azure-gate.webp';
+gateImage.src = matchMedia('(max-aspect-ratio:4/5)').matches ? 'assets/lily-gate-tall.webp' : 'assets/lily-gate.webp';
 const charterImage = new Image();
 charterImage.src = 'assets/azure-scroll.webp';
 const openingReady = Promise.allSettled([gateImage.decode(), charterImage.decode()]);
@@ -257,11 +377,25 @@ const ceremony = document.querySelector('#ceremony');
 const signatureForm = document.querySelector('#signature-form');
 
 function waitForMotion(element) {
-  return Promise.allSettled(element.getAnimations({subtree:true}).map(animation => animation.finished));
+  return Promise.allSettled(element.getAnimations({subtree:true}).filter(a=>Number.isFinite(a.effect.getComputedTiming().endTime)).map(animation => animation.finished));
 }
 
 function setScene(panel) {
+  if (currentPanel === archive && panel !== archive) {
+    if (pointer) release({pointerId:pointer.id},true);
+    cancelAnimationFrame(animation);
+    turn=pointer=null;
+    destination=spread;
+    setWriting(false);
+    paint();
+    controls();
+  }
   currentPanel = panel;
+  navigation.hidden = panel===archive;
+  for (const link of links) {
+    if (link.hash==='#'+panel.id) link.setAttribute('aria-current','page');
+    else link.removeAttribute('aria-current');
+  }
   for (const scene of panels) {
     const active = scene === panel;
     scene.inert = !active;
@@ -272,8 +406,8 @@ function setScene(panel) {
 
 function focusSceneControl() {
   const target = currentPanel === archive
-    ? (next.disabled ? previous : next)
-    : (currentPanel.querySelector('h1, h2, .forward') || backButton);
+    ? (writingOn ? writing : next.disabled ? previous : next)
+    : (currentPanel.querySelector('h1') || navigation.querySelector('[aria-current]') || backButton);
   target.focus({preventScroll:true});
 }
 
@@ -283,9 +417,9 @@ function navigate(panel, keyboard, returning = false) {
   // A double tap on a fading illustration should turn only one scene.
   acceptSceneInputAfter = performance.now() + 560;
   if (returning) visited.pop();
-  else visited.push(currentPanel);
+  else if (currentPanel === panels[0] || panel === archive) visited.push(currentPanel);
   setScene(panel);
-  status.textContent = panel.getAttribute('aria-label');
+  announcement.textContent = panel.getAttribute('aria-label');
   if (keyboard) focusSceneControl();
 }
 
@@ -301,10 +435,11 @@ stage.addEventListener('dragstart', event => {
   if (event.target !== document.querySelector('#signature-name')) event.preventDefault();
 });
 
-for (const link of story.querySelectorAll('.scene-link')) {
+for (const link of links) {
   link.addEventListener('click', event => {
     event.preventDefault();
-    if (event.detail > 1 || link.closest('.scene') !== currentPanel) return;
+    if (event.detail > 1 || navigation.hidden) return;
+    if (link.hash==='#'+currentPanel.id) {goBack(event.detail===0);return;}
     navigate(document.getElementById(link.hash.slice(1)), event.detail === 0);
   });
 }
@@ -335,7 +470,7 @@ async function admit(event) {
   const keyboard = document.activeElement?.matches(':focus-visible');
   signatureForm.inert = true;
   stage.dataset.view = 'illuminating';
-  status.textContent = '서명한 자리에서 룬이 빛납니다.';
+  announcement.textContent = '서명한 자리에서 룬이 빛납니다.';
   await manuscript.illuminate(event.detail.clientX, motion.matches);
   if (chapter !== run) return;
   stage.dataset.view = 'admitting';
@@ -346,7 +481,7 @@ async function admit(event) {
   stage.dataset.view = 'reading';
   backButton.hidden = false;
   story.inert = false;
-  status.textContent = currentPanel.getAttribute('aria-label');
+  announcement.textContent = currentPanel.getAttribute('aria-label');
   acceptSceneInputAfter = performance.now() + 300;
   stage.dispatchEvent(new Event('reading-ready'));
   if (keyboard) focusSceneControl();
@@ -374,9 +509,9 @@ async function enter(returnToCharter = false, keyboard = false) {
   animation = 0;
   turn = null;
   pointer = null;
-  spread = 0;
+  spread = destination = 0;
   ignoreClickUntil = 0;
-  status.textContent = '';
+  announcement.textContent = '';
   controls();
   paint();
   if (returnToCharter) {
@@ -390,7 +525,7 @@ async function enter(returnToCharter = false, keyboard = false) {
     return;
   }
   stage.dataset.view = 'gate';
-  await delay(1500);
+  await delay(gateRequested ? 1150 : 2200);
   if (run !== chapter) return;
   if (stage.dataset.sound === 'locked' && !gateRequested) {
     await new Promise(resolve => { releaseGate = resolve; });
@@ -435,6 +570,7 @@ document.addEventListener('keydown', event => {
   if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.repeat) return;
   if (event.key === 'Escape') {
     event.preventDefault();
+    if (writingOn) {setWriting(false);writing.focus({preventScroll:true});return;}
     goBack(true);
     return;
   }

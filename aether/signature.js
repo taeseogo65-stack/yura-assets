@@ -9,6 +9,9 @@
   const clear = document.querySelector('#signature-clear');
   const confirm = document.querySelector('#signature-enter');
 
+  const prompt = form.querySelector('#signature-title');
+  const settleTime = 2200;
+  form.style.setProperty('--settle',settleTime+'ms');
   let lines = [];
   let activePointer = null;
   let inkLength = 0;
@@ -20,6 +23,7 @@
 
   function stopCountdown() {
     clearTimeout(pending);
+    form.removeAttribute('data-waiting');
     pending = 0;
   }
 
@@ -27,7 +31,10 @@
     stopCountdown();
     updateControls();
     if (!confirm.disabled && !composing && stage.dataset.view === 'signing') {
-      pending = setTimeout(() => form.requestSubmit(), 2200);
+      // Restart the rim on each new stroke or IME edit.
+      void form.offsetWidth;
+      form.setAttribute('data-waiting','');
+      pending = setTimeout(() => form.requestSubmit(), settleTime);
     }
   }
 
@@ -37,6 +44,7 @@
 
   function updateControls() {
     const valid = typing ? hasName() : inkLength >= 8 && activePointer === null;
+    prompt.hidden = typing || lines.length > 0;
     confirm.disabled = composing || !valid;
     clear.disabled = typing ? !name.value : !lines.length;
   }
@@ -45,6 +53,7 @@
     pad.hidden = typing;
     name.hidden = !typing;
     switchMode.disabled = !ctx;
+    switchMode.querySelector('span').textContent = typing ? '손글씨' : '이름 입력';
     switchMode.setAttribute('aria-pressed', String(typing));
     switchMode.setAttribute('aria-label', typing ? '잉크병 · 깃펜으로 바꾸기' : '잉크병 · 이름 입력으로 바꾸기');
     updateControls();
@@ -140,7 +149,9 @@
       }
       line.points.push(point);
     }
-    if (inkLength > previousLength) stage.dispatchEvent(new Event('quill-moved'));
+    if (inkLength > previousLength) {
+      stage.dispatchEvent(new CustomEvent('quill-moved',{detail:{x:event.clientX,y:event.clientY}}));
+    }
     repaint();
   }
 
@@ -217,6 +228,7 @@
     stopCountdown();
     const field = (typing ? name : pad).getBoundingClientRect();
     const lastX = typing ? .5 : lines.at(-1).points.at(-1).x;
+    if (typing) name.blur();
     if (!typing) {
       const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
       const began = performance.now();
