@@ -11,13 +11,15 @@
   <meta property="og:image:height" content="533">
   <meta name="twitter:card" content="summary_large_image">
   <style>
-    body { margin: 0; min-height: 100vh; min-height: 100svh; display: grid; place-items: center; background: #000; }
-    a { display: block; width: min(100%, 1600px); }
+    body { margin: 0; background: #000; }
+    a { display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; min-height: 100vh; min-height: 100dvh; touch-action: manipulation; color: white; }
     a:focus-visible { outline: 2px solid white; outline-offset: -2px; }
-    img { display: block; width: 100%; height: auto; }
+    img { display: block; width: min(100%, 1600px); height: auto; max-height: 100vh; max-height: 100dvh; object-fit: contain; }
   </style>
 </head>
 <body>
-  <a href="../index.html?v=ink-2" aria-label="에테르 아카데미 문 열기"><img src="stickman.jpg" width="1600" height="533" alt="대충 만든 이미지."></a>
+  <a href="../index.html?v=ink-2" aria-label="대충 만든 이미지. 누르면 에테르 아카데미로 이동">
+    <img src="stickman.jpg" width="1600" height="533" alt="대충 만든 이미지." draggable="false">
+  </a>
 </body>
 </html>
