@@ -3,24 +3,26 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
-  <meta name="theme-color" content="#ffffff">
+  <meta name="theme-color" content="#09152e">
   <title>에테르 아카데미</title>
-  <meta name="description" content="엘리아는 빛의 대정령을 소환했다. 그리고 레인이 소환한 건… 나였다.">
-  <meta property="og:image:alt" content="봄날의 에테르 아카데미에서 만난 레인과 엘리아">
+  <meta name="description" content="에테르 아카데미의 문을 열고 양피지에 서명하세요.">
+  <meta property="og:image:alt" content="별빛이 흐르는 에테르 아카데미의 푸른 대문">
   <meta property="og:title" content="에테르 아카데미">
-  <meta property="og:description" content="엘리아는 빛의 대정령을 소환했다. 그리고 레인이 소환한 건… 나였다.">
-  <meta property="og:image" content="https://taeseogo65-stack.github.io/yura-assets/aether/assets/spring.webp">
-  <style>html,body{margin:0;background:#fff}[hidden]{display:none!important}</style>
+  <meta property="og:description" content="에테르 아카데미의 문을 열고 양피지에 서명하세요.">
+  <meta property="og:image" content="https://taeseogo65-stack.github.io/yura-assets/aether/assets/lily-gate.webp">
+  <style>html,body{margin:0;background:#09152e}[hidden]{display:none!important}</style>
   <link rel="icon" href="assets/north-star.svg" type="image/svg+xml">
-  <link rel="preload" as="image" href="assets/spring.webp" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/lily-gate-tall.webp" media="(max-aspect-ratio:4/5)" fetchpriority="high">
+  <link rel="preload" as="image" href="assets/lily-gate.webp" media="(aspect-ratio > 4/5)" fetchpriority="high">
+  <link rel="preload" as="font" type="font/woff" href="assets/folio.woff?v=gate-2" crossorigin>
   <link rel="preload" as="image" href="assets/azure-scroll.webp">
-  <link rel="stylesheet" href="style.css?v=summon-1">
-  <link rel="stylesheet" href="charter.css?v=summon-1">
-  <script defer src="runes.js?v=summon-1"></script>
-  <script defer src="audio.js?v=summon-1"></script>
-  <script defer src="signature.js?v=summon-1"></script>
-  <script defer src="app.js?v=summon-1"></script>
-  <script defer src="light.js?v=summon-1"></script>
+  <link rel="stylesheet" href="style.css?v=gate-2">
+  <link rel="stylesheet" href="charter.css?v=gate-2">
+  <script defer src="runes.js?v=gate-2"></script>
+  <script defer src="audio.js?v=gate-2"></script>
+  <script defer src="signature.js?v=gate-2"></script>
+  <script defer src="app.js?v=gate-2"></script>
+  <script defer src="light.js?v=gate-2"></script>
 </head>
 <body>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
@@ -33,70 +35,8 @@
     </symbol>
   </defs>
 </svg>
-<main id="stage" data-view="prologue" aria-label="에테르 아카데미">
-  <section id="prologue" aria-label="에테르 아카데미 프롤로그">
-    <div id="illustrations">
-      <button id="full-art" aria-label="삽화 크게 보기" type="button">
-        <img src="assets/spring.webp" alt="봄날의 교정. 레인은 팔짱을 끼고, 엘리아는 곁에서 활짝 웃으며 손을 흔든다." fetchpriority="high" data-visible>
-        <img src="assets/ariel.webp" alt="빛의 대정령 에리엘이 흰 날개를 펼치고 엘리아와 눈을 맞춘다." decoding="async" aria-hidden="true">
-        <img src="assets/rain.webp" alt="푸른 빛이 차오른 소환진 위로 레인이 손을 내민다." decoding="async" aria-hidden="true">
-        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg>
-      </button>
-      <nav id="stills" aria-label="장면 선택">
-        <button type="button" aria-label="첫 장면, 레인과 엘리아" aria-current="step"><img src="assets/spring.webp" alt=""></button>
-        <button type="button" aria-label="두 번째 장면, 에리엘" ><img src="assets/ariel.webp" alt=""></button>
-        <button type="button" aria-label="세 번째 장면, 레인"><img src="assets/rain.webp" alt=""></button>
-      </nav>
-    </div>
-    <div id="reader">
-      <div class="column">
-        <div id="passages" aria-live="polite" aria-atomic="true">
-          <article>
-            <h1 tabindex="-1">에테르 아카데미</h1>
-            <div class="tags">#판타지　#아카데미　#사역마　#츤데레</div>
-            <p class="lead">엘리아는 빛의 대정령을 소환했다.<br>그리고 레인이 소환한 건… 나였다.</p>
-            <div class="lines">
-              <div class="say"><span class="avatar elia"></span><b>엘리아</b><p>레인, 얘 자꾸 나 보는데?</p></div>
-              <div class="say"><span class="avatar rain"></span><b>레인</b><p>…너. 널 부른 게 누군지 잊었어?</p></div>
-            </div>
-          </article>
-          <article hidden>
-            <h2 tabindex="-1">첫 번째 소환</h2>
-            <div class="tags">제국력 782년 봄 · 에테르 아카데미 대강당</div>
-            <p class="lead">몇 분 전, 엘리아가 주문의 마지막 음절을 더듬었다. 누군가 피식 웃었다.<br>새하얀 날개가 천장에 닿기 전까지는.</p>
-            <div class="lines">
-              <div class="say"><span class="avatar ariel"></span><b>에리엘</b><p>오래 기다렸단다, 엘리아.</p></div>
-              <div class="say"><span class="avatar surprised"></span><b>엘리아</b><p>저, 저요? 제 이름을 어떻게…?</p></div>
-            </div>
-          </article>
-          <article hidden>
-            <h2 tabindex="-1">나를 부른 목소리</h2>
-            <div class="tags">레인의 사역마 소환식</div>
-            <p class="lead">박수 소리에 눈을 떴다.<br>레인이 내게 손을 내밀다 말고 옆을 힐끗 봤다. 박수는 전부 엘리아의 몫이었다.</p>
-            <div class="lines">
-              <div class="say"><span class="avatar night-rain"></span><b>레인</b><p>…네가 내 사역마라고?</p><p>일단 잡아. 넘어지기 전에.</p></div>
-            </div>
-          </article>
-        </div>
-        <div class="choices">
-          <button id="prev-cut" type="button" aria-label="이전 장면" hidden>
-            <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="m14.5 5-7 7 7 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-          </button>
-          <button id="continue" class="action" type="button">
-            <span>소환식 보러 가기</span>
-            <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>
-          </button>
-        </div>
-      </div>
-    </div>
-    <dialog id="viewer" aria-label="삽화 원본 보기">
-      <img alt="">
-      <button type="button" aria-label="삽화 닫기">
-        <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>
-      </button>
-    </dialog>
-  </section>
-  <button id="return-prologue" type="button" class="jewel" aria-label="레인에게 돌아가기">
+<main id="stage" data-view="gate" aria-label="에테르 아카데미">
+  <button id="return-gate" type="button" class="jewel" aria-label="대문으로 돌아가기">
     <svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true"><path d="M14 4 6 12 14 20M6 12H21" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linejoin="round"/></svg>
   </button>
   <div id="story" tabindex="-1" inert>
@@ -129,12 +69,7 @@
         </svg>
       </button>
       <div class="home-imprint">
-        <div class="afterword">
-          <span class="avatar rain"></span>
-          <h2 id="home-title" tabindex="-1">레인</h2>
-          <p>…이제 손 놔도 돼.</p>
-          <p>그렇게 말한 레인은 내 손을 놓지 않았다.</p>
-        </div>
+        <h2 class="sr-only" id="home-title" tabindex="-1">에테르 아카데미</h2>
         <a class="action" href="https://crack.wrtn.ai/characters/6b13a2c031409ee215ae9fc2/detail" target="_blank" rel="noopener noreferrer">크랙에서 대화하기
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </a>
@@ -177,12 +112,11 @@
     <div class="charter">
       <div class="charter-piece middle" aria-hidden="true">
         <div class="oath-title">사역마 계약서</div>
-        <p class="contractor">소환자　레인</p>
         <canvas id="inscription"></canvas>
       </div>
       <div class="charter-piece upper" aria-hidden="true"></div>
       <div class="charter-piece lower" aria-hidden="true"></div>
-      <form id="signature-form" class="signature-form" aria-label="사역마 계약서 · 소환자 레인과 계약하기" autocomplete="off" hidden>
+      <form id="signature-form" class="signature-form" aria-label="사역마 계약서 서명" autocomplete="off" hidden>
         <span class="sr-only" id="signature-help">원 안에 서명하세요. 마지막 획을 마치고 잠시 기다리면 계약이 맺어집니다. 잉크병을 누르면 이름을 입력할 수 있습니다.</span>
         <div class="signature-row">
           <button id="signature-mode" type="button" aria-label="잉크병 · 이름 입력으로 바꾸기" aria-pressed="false">
@@ -218,10 +152,13 @@
     </div>
     <div class="dawn"></div>
   </div>
-  <button id="skip" type="button" aria-label="연출을 건너뛰고 서명하기"></button>
-  <div id="black" aria-hidden="true"></div>
+  <header id="cover">
+    <h1>에테르 아카데미</h1>
+    <span aria-hidden="true">문 열기 <svg width="18" height="18" viewBox="0 0 24 24"><path d="M3 12h17m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  </header>
+  <button id="skip" type="button" aria-label="문 열기"></button>
   <span id="announcement" class="sr-only" role="status"></span>
 </main>
-<noscript><style>#stage{display:none}</style><p style="padding:2rem;color:#181818">프롤로그를 보려면 자바스크립트를 켜 주세요. <a style="text-decoration:underline" href="https://crack.wrtn.ai/characters/6b13a2c031409ee215ae9fc2/detail">크랙에서 에테르 아카데미 보기</a></p></noscript>
+<noscript><style>#stage{display:none}</style><p style="padding:2rem;color:#fff">아카데미의 문을 열려면 자바스크립트를 켜 주세요. <a style="text-decoration:underline" href="https://crack.wrtn.ai/characters/6b13a2c031409ee215ae9fc2/detail">크랙에서 에테르 아카데미 보기</a></p></noscript>
 </body>
 </html>

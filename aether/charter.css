@@ -89,14 +89,3 @@
   #inscription{top:38%;height:19%}
   .oath-title{top:28%;font-size:14px}
 }
-
-.contractor{position:absolute;top:35.6%;width:100%;text-align:center;margin:0;color:#3e4961;font:700 clamp(12px,3.75cqw,18px)/1.4 var(--serif);letter-spacing:.025em}
-#inscription{left:16%;top:40.9%;width:68%;height:16.2%}
-@media(max-height:490px){
-  .contractor{top:36.5%;font-size:12px}
-  #inscription{left:21%;top:43%;width:58%;height:14%}
-}
-@media(max-height:310px){
-  .contractor{top:37%;font-size:11px}
-  #inscription{top:45%;height:12%}
-}

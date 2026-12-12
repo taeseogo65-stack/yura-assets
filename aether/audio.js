@@ -128,8 +128,7 @@
         if (previousView !== 'unrolling') setCue('scroll');
         break;
       case 'illuminating': setCue('rune'); break;
-      case 'prologue':
-      case 'dark': setCue(null); break;
+      case 'gate': setCue(null); break;
     }
     previousView = view;
   }).observe(stage, {attributes:true, attributeFilter:['data-view']});
