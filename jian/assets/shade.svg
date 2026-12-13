@@ -1,0 +1,6 @@
+<svg viewBox="0 0 420 540" xmlns="http://www.w3.org/2000/svg">
+<defs><path id="f" d="M0 0Q20-48 119-18Q81 15 0 0" fill="#b79d61"/></defs>
+<path d="M-16 550Q64 312 254 213M30 438Q78 320 64 88M-20 376Q-11 346 34 268M85 341Q170 304 293 312" fill="none" stroke="#af9b67" stroke-width="6"/>
+<use href="#f" transform="translate(64 344) rotate(-78)"/><use href="#f" transform="translate(69 259) rotate(-116)"/><use href="#f" transform="translate(70 171) rotate(-46) scale(.7)"/><use href="#f" transform="translate(72 185) rotate(-129)"/><use href="#f" transform="translate(66 119) rotate(-91)"/>
+<use href="#f" transform="translate(101 333) rotate(-63)"/><use href="#f" transform="translate(181 259) rotate(-10)"/><use href="#f" transform="translate(188 252) rotate(-51) scale(.9)"/><use href="#f" transform="translate(236 217) rotate(-7) scale(.75)"/><use href="#f" transform="translate(204 311) rotate(37)"/><use href="#f" transform="translate(151 322) rotate(51)"/><use href="#f" transform="translate(284 312) rotate(8)"/><use href="#f" transform="translate(58 405) rotate(-20)"/><use href="#f" transform="translate(29 451) rotate(21)"/>
+</svg>
