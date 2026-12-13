@@ -137,3 +137,39 @@ document.addEventListener('visibilitychange',()=>{if(playing&&document.hidden)to
 let finger;still.addEventListener('touchstart',e=>{finger=e.touches[0]},{passive:true});still.addEventListener('touchend',e=>{if(!finger)return;const dx=e.changedTouches[0].clientX-finger.clientX,dy=e.changedTouches[0].clientY-finger.clientY;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.3)move(dx>0?-1:1);finger=null},{passive:true});
 let note;
 $('#shareBtn').onclick=async()=>{const url=location.href.split('#')[0];try{await navigator.clipboard.writeText(url);clearTimeout(note);$('#toast').textContent='소개 페이지 링크를 복사했어요.';$('#toast').classList.add('show');note=setTimeout(()=>$('#toast').classList.remove('show'),2000)}catch{prompt('소개 페이지 주소',url)}};
+
+;(()=>{
+ const form=$('#findCast'), input=$('#castSearch'), clear=$('#clearCast'), count=$('#castCount'), empty=$('#emptyCast');
+ const cards=Array.from(roster.children);
+ const aliases=['지아 금발 카메라맨 촬영담당자 jia','지유 흑발 카메라맨 촬영담당자 jiyu','주인공 유저 나 대상자 user {{user}}'];
+ const normalize=s=>s.normalize('NFC').replace(/\s+/g,'').toLowerCase();
+ const keys=people.map((p,i)=>[p.name,p.role,p.tag,...aliases[i].split(' ')].map(normalize));
+ function applyFilter(){
+   const words=input.value.trim().split(/\s+/).map(normalize);
+   const query=normalize(input.value);
+   const results=cards.filter((card,i)=>{
+     const show=keys[i].some(k=>k.includes(query)) || words.every(w=>keys[i].some(k=>k.includes(w)));
+     card.hidden=!show;
+     return show;
+   });
+   clear.hidden=!input.value;
+   empty.hidden=results.length!==0;
+   count.textContent=(query?'검색 결과 ':'전체 ')+results.length+'명';
+   return results;
+ }
+ input.addEventListener('input',applyFilter);
+ input.addEventListener('keydown',e=>{
+   if(!e.isComposing && e.key==='Escape' && input.value){e.preventDefault();form.reset()}
+ });
+ form.addEventListener('reset',e=>{e.preventDefault();input.value='';applyFilter();input.focus({preventScroll:true})});
+ form.addEventListener('submit',e=>{
+   e.preventDefault();
+   const results=applyFilter();
+   if(results.length===1){results[0].click();return}
+   if(results.length && input.value.trim()){results[0].focus();return}
+   input.focus();
+ });
+ addEventListener('pageshow',applyFilter);
+ applyFilter();
+ if(location.hash==='#cast' && matchMedia('(pointer:fine)').matches)input.focus({preventScroll:true});
+})();
