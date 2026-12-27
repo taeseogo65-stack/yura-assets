@@ -1,5 +1,5 @@
-@font-face{font-family:Serin;src:url('regular.woff') format('woff');font-weight:400;font-display:swap}
-@font-face{font-family:Serin;src:url('bold.woff') format('woff');font-weight:700;font-display:swap}
+@font-face{font-family:Serin;src:url('regular.woff?v=7') format('woff');font-weight:400;font-display:swap}
+@font-face{font-family:Serin;src:url('bold.woff?v=7') format('woff');font-weight:700;font-display:swap}
 :root{color-scheme:dark;background:#08171c;color:#fbfaf5;--accent:#ff8683;--key:#ff6869;--gap:clamp(22px,4.45vw,108px);
  font:400 16px/1.6 Serin,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;letter-spacing:-.025em;-webkit-text-size-adjust:100%;word-break:keep-all;overflow-wrap:anywhere}
 *{box-sizing:border-box}
