@@ -23,7 +23,7 @@ const photoList=[[6,'오후 네 시의 커피'],[16,'가을에 덮은 책'],[17,
 let which=0
 function photo(n){which=(n+photoList.length)%photoList.length;let [i,alt]=photoList[which];$('zoom').src=url('P'+two(i));$('zoom').alt=alt;$('phototitle').textContent=alt;if(!$('viewer').open)$('viewer').showModal()}
 function initHome(){
- if(window.BOOK_IMAGES)document.querySelectorAll('.gLink').forEach(e=>e.href='#game')
+ if(window.BOOK_IMAGES)document.querySelector('.after a.original')?.remove();if(window.BOOK_IMAGES)document.querySelectorAll('.gLink').forEach(e=>e.href='#game')
  short(0);$('backLeaf').onclick=()=>short(Math.max(0,leaf-1));$('nextLeaf').onclick=()=>short((leaf+1)%8);
  swipe($('leaf'),d=>short(Math.min(7,Math.max(leaf+d,0))))
  $('quip').onclick=e=>{let n=Number(e.target.dataset.ask);if(!n)return;let pressed=e.target.getAttribute('aria-pressed')==='true';if(pressed)n=15;
@@ -38,7 +38,7 @@ function route(){
  for(const k of ['comic','game','home'])if($(k))$(k).hidden=k!==view
  if(view==='game'){if(typeof startGame==='function')startGame();else location.replace('game.html')}
  else if(view==='comic'&&!$('strip').children.length){
- comicText.forEach((alt,i)=>{let im=new Image();im.src=url('c'+(i+1));im.alt=alt;im.width=960;im.height=[3440,3378,2903,2123][i];im.style.height='auto';$('strip').append(im)})
+ comicText.forEach((alt,i)=>{let im=new Image();im.loading=i===0?'eager':'lazy';im.decoding='async';im.src=window.BOOK_IMAGES?url('c'+(i+1)):'hd/comic'+(i+1)+'.png';im.alt=alt;im.width=960;im.height=[3440,3378,2903,2123][i];im.style.height='auto';$('strip').append(im)})
  }
  document.title=view==='comic'?'저 유부녀예요. · 홍서영':view==='game'?'그럼 얼른 오시든가. · 홍서영':'나는 내 아내를 꼬시고 있다. · 홍서영의 서점'
  if(view==='home'&&['profile','cover','short','stories'].includes(dest))requestAnimationFrame(()=>$(dest).scrollIntoView())

@@ -69,7 +69,7 @@ function validate(t){try{if(!t.length||t.length>55||t[0][0]!=='start'||t[0][1])r
  for(let i=0;i<t.length-1;i++){let [k,v]=t[i+1],nx=getNext(gameBook[t[i][0]][3],flags(t.slice(0,i+1)));if(Array.isArray(nx)?!nx.some(q=>q[1]===k&&q[2]===v):nx!==k||!!v)return false}
  return true}catch(e){return false}}
 function titleScreen(){
- stage.innerHTML='<section class="titleview"><img alt="" src="'+url('G01')+'"><div class="greeting"><span class="over">홍서영의 서점 &nbsp;·&nbsp; 미연시</span><h2>그럼 얼른<br>오시든가.</h2><p>스무 살의 얼굴로 돌아온 나.\n아내가 내 몫으로 남겨 둔 책 한 권.</p><div class="titleBtns">'+(trace.length?'<button data-op="resume" class="bright">'+(endings[trace.at(-1)[0]]?'지난 결말 보기':'이어하기')+'</button>':'')+'<button data-op="new" class="'+(trace.length?'':'bright')+'">처음부터</button><button data-op="ends">책갈피 '+awards.length+' / 4</button></div><a class="exit" href="'+homeLink+'">서점으로 돌아가기</a></div></section>'
+ stage.innerHTML='<section class="titleview"><img alt="" src="'+url('G01')+'"><div class="greeting"><span class="over">홍서영의 서점 &nbsp;·&nbsp; 외전</span><h2>그럼 얼른<br>오시든가.</h2><p>스무 살의 얼굴로 돌아온 나.\n아내가 내 몫으로 남겨 둔 책 한 권.</p><div class="titleBtns">'+(trace.length?'<button data-op="resume" class="bright">'+(endings[trace.at(-1)[0]]?'지난 결말 보기':'이어하기')+'</button>':'')+'<button data-op="new" class="'+(trace.length?'':'bright')+'">처음부터</button><button data-op="ends">책갈피 '+awards.length+' / 4</button></div><a class="exit" href="'+homeLink+'">서점으로 돌아가기</a></div></section>'
 }
 function menu(title,html){
  mask.innerHTML='<header><h3>'+title+'</h3><button data-op="close" aria-label="닫기">×</button></header><div class="modalContents">'+html+'</div>'
